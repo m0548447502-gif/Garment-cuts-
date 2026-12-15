@@ -1,0 +1,1464 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>שרטוט גזרות</title>
+<meta name="theme-color" content="#1d3f9e">
+<meta name="description" content="שרטוט גזרות תפירה לפי מידות גוף, עם הדפסה בגודל אמיתי.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="גזרות">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f4ee,#0d1226);--ink:light-dark(#15192a,#eceff8);--mut:light-dark(#5b6275,#a3abc4);
+--den:#1d3f9e;--den2:light-dark(#1d3f9e,#2b4fb8);--acc:#e63950;--card:light-dark(#ffffff,#151c36);--line:light-dark(#d9dce6,#2a3356);
+--pc:light-dark(#ffffff,#1b2547);--g1:light-dark(#e9ecf3,#1a2242);--g10:light-dark(#c9d0e2,#2c3863);--ok:light-dark(#0b7a43,#5bd69a);--bad:light-dark(#c4122f,#ff7d8f);--cutf:light-dark(#fffdf7,#202b55);--fold:light-dark(#1d3f9e,#7f9cff);--inp:light-dark(#fbfbfd,#0f1530);--fin:light-dark(#eef2ff,#1b2550)}
+@supports not (color:light-dark(#000,#fff)){:root{--bg:#f6f4ee;--ink:#15192a;--mut:#5b6275;--den2:#1d3f9e;--card:#ffffff;--line:#d9dce6;--pc:#ffffff;--g1:#e9ecf3;--g10:#c9d0e2;--ok:#0b7a43;--bad:#c4122f;--cutf:#fffdf7;--fold:#1d3f9e;--inp:#fbfbfd;--fin:#eef2ff;color-scheme:light}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Assistant,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Rubik,Assistant,Arial,sans-serif;line-height:1.05;margin:0}
+button,select,input{font:inherit;color:inherit}
+header{background:var(--den);color:#fff;padding:18px max(4vw,16px) 0}
+.ttl{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{font-size:clamp(30px,4.5vw,46px);font-weight:700}
+header p{margin:6px 0 14px;color:#d6defa;max-width:70ch}
+#tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:0;scrollbar-width:none}
+#tabs button{flex:none;border:0;background:transparent;color:#fff;padding:12px 16px;min-height:44px;border-radius:12px 12px 0 0;font-weight:600;cursor:pointer;font-size:16px}
+#tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+#tabs button:hover:not([aria-selected=true]){background:rgba(255,255,255,.12)}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px);gap:20px;padding:20px max(4vw,16px);max-width:1500px;margin:0 auto}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;align-self:start}
+.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid var(--line)}
+.bar h2{font-size:20px;font-weight:500;margin-inline-end:auto}
+.bar .muted{font-size:14px}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:44px;min-width:44px;padding:0 14px;cursor:pointer;font-weight:600}
+.btn:hover{border-color:var(--den2)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.sec{background:var(--den);border-color:var(--den);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#boardWrap{overflow:auto;background:var(--pc);direction:ltr;max-height:75vh}
+#boardWrap.zoomed{height:70vh}
+#board{display:block;width:100%;height:auto;margin:0 auto}
+#board .g1{fill:none;stroke:var(--g1);stroke-width:.04}
+#board .g10{stroke:var(--g10);stroke-width:.06}
+#board .cut{fill:var(--cutf);fill-opacity:.92;stroke:var(--ink);stroke-width:.09}
+#board .stitch,#board .dart{fill:none;stroke:var(--acc);stroke-width:.06;stroke-dasharray:.45 .3}
+#board .dart{stroke-dasharray:none}
+#board .foldedge,#board .fold{fill:none;stroke:var(--den2);stroke-width:.09;stroke-dasharray:1.2 .3 .2 .3}
+:root:not([data-theme=light]) #board .foldedge{stroke:var(--fold)}
+#board .guide{fill:none;stroke:var(--mut);stroke-width:.04;stroke-dasharray:.3 .3}
+#board .gather{fill:none;stroke:var(--den2);stroke-width:.08;stroke-dasharray:.15 .2}
+#board .pleat,#board .grain,#board .mark,#board .notch{fill:none;stroke:var(--ink);stroke-width:.07}
+#board .notch{stroke-width:.1}
+#board .pleat2{fill:none;stroke:var(--ink);stroke-width:.05;stroke-dasharray:.4 .3}
+#board .place{fill:none;stroke:var(--mut);stroke-width:.05;stroke-dasharray:.5 .3}
+#board text{font-family:Assistant,Arial,sans-serif}
+#board .t-name{fill:var(--ink);font-weight:700}
+#board .t-sub,#board .t-gl{fill:var(--mut)}
+#board .t-fold{fill:var(--den2)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;padding:10px 12px;font-size:14px;color:var(--mut);border-top:1px solid var(--line)}
+.legend i{display:inline-block;width:26px;height:0;border-top:2px solid var(--ink);vertical-align:middle;margin-inline-end:6px}
+.legend .s{border-top:2px dashed var(--acc)}.legend .f{border-top:2px dashed var(--den2)}.legend .gq{border-top:1px dashed var(--mut)}
+#pieces{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px;border-top:1px solid var(--line)}
+.pz{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 12px 4px 10px;min-height:40px;font-size:14px;cursor:pointer}
+.pz input{width:18px;height:18px;accent-color:var(--den)}
+.panel{display:grid;gap:16px;align-self:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h3{font-size:19px;font-weight:500;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fld{display:grid;gap:3px;font-size:14px;font-weight:600}
+.fld small{font-weight:400;color:var(--mut);font-size:13px;line-height:1.25}
+.fld input[type=number],.fld select,.row input,.row select{width:100%;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--inp)}
+.fld.chk{display:flex;align-items:center;gap:8px;grid-column:1/-1;min-height:44px}
+.fld.chk input{width:22px;height:22px;accent-color:var(--den)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1 1 120px}
+details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.muted{color:var(--mut)}
+#meas{margin-top:8px}
+@media(max-width:420px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.chip{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:4px 0 0 6px}
+.chip button{border:0;background:none;min-height:36px;padding:0 12px;cursor:pointer}
+.chip .x{border-inline-start:1px solid var(--line);color:var(--mut)}
+section.band{padding:0 max(4vw,16px) 28px;max-width:1500px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px}
+@media(max-width:900px){section.band{grid-template-columns:minmax(0,1fr)}}
+#checkHead{font-family:Rubik,Assistant,sans-serif;font-size:22px;font-weight:500;margin:0 0 10px}
+#checkHead.ok{color:var(--ok)}#checkHead.bad{color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:start;padding:8px 6px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--mut);font-weight:600}
+td:nth-child(n+2):not(:last-child){font-variant-numeric:tabular-nums}
+.st{font-weight:700;font-size:14px}.st.ok{color:var(--ok)}.st.bad{color:var(--bad)}
+#finished{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-bottom:14px}
+#finished div{background:var(--fin);border-radius:12px;padding:10px 12px;display:grid}
+#finished span{font-size:13px;color:var(--mut)}#finished b{font-family:Rubik,sans-serif;font-size:28px;font-weight:500;line-height:1.1}#finished small{font-size:13px;color:var(--mut)}
+.print{background:var(--den);color:#fff;border:0}
+.print h3{color:#fff}
+.print .muted,.print p{color:#d6defa}
+.print .btn{border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff}
+.print .btn.pri{background:var(--acc);border-color:var(--acc)}
+.print select{background:#fff;color:#15192a;border:0}
+.print ol{padding-inline-start:20px;margin:10px 0 0}
+.print li{margin:4px 0}
+#dlmsg{min-height:1.5em;font-weight:600;color:#fff}
+body.nodl .dlneed{display:none}
+body:not(.nodl) .nodlmsg{display:none}
+#notes{margin:8px 0 0;padding-inline-start:20px}
+#err{background:var(--bad);color:#fff;padding:10px 12px;font-weight:600}
+.lim{font-size:14px;color:var(--mut);margin-top:12px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.inst{margin-inline-start:auto;background:#fff;color:#1d3f9e;border:0;border-radius:999px;padding:8px 16px;font-weight:700;min-height:40px;cursor:pointer}
+header{padding-top:max(18px,env(safe-area-inset-top))}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+  <div class="ttl"><h1>שרטוט גזרות</h1><button type="button" id="installBtn" class="inst" hidden>התקנה במכשיר</button></div>
+  <p>בוחרים בגד, מזינים מידות, משנים את העיצוב. הגזרה מתעדכנת מיד ויוצאת להדפסה בגודל אמיתי.</p>
+  <nav id="tabs" role="tablist" aria-label="סוג בגד"></nav>
+</header>
+<main>
+  <div class="stage">
+    <div class="bar">
+      <h2 id="stageTitle">חצאית</h2>
+      <span class="muted" id="count"></span>
+      <button class="btn" id="undo" type="button" disabled title="ביטול השינוי האחרון">ביטול</button>
+      <button class="btn" id="zout" type="button" aria-label="הקטנה">−</button>
+      <button class="btn" id="zfit" type="button"><span id="zl">התאמה</span></button>
+      <button class="btn" id="zin" type="button" aria-label="הגדלה">+</button>
+    </div>
+    <div id="err" hidden></div>
+    <div id="boardWrap"><svg id="board" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="תצוגת חלקי הגזרה על רשת סנטימטרים"></svg></div>
+    <div class="legend"><span><i></i>קו חיתוך</span><span><i class="s"></i>קו תפר</span><span><i class="f"></i>קיפול בד</span><span><i class="gq"></i>קו עזר</span><span>משבצת = 1 ס"מ, קו כהה = 10 ס"מ</span></div>
+    <div id="pieces" aria-label="חלקים להדפסה"></div>
+  </div>
+  <div class="panel">
+    <div class="card">
+      <h3>עיצוב הבגד</h3>
+      <div class="grid2" id="opts"></div>
+      <div class="row" style="margin-top:12px"><button class="btn" type="button" id="reset">חזרה לעיצוב הבסיסי</button></div>
+    </div>
+    <div class="card">
+      <h3>מידות גוף (ס"מ)</h3>
+      <div class="grid2">
+        <label class="fld"><span>מידה לדוגמה</span><select id="preset"></select></label>
+        <label class="fld"><span>מבנה גוף</span><select id="body"><option value="w">נשי (עם פנס חזה)</option><option value="m">גברי</option></select></label>
+      </div>
+      <details open><summary>כל המידות</summary><div class="grid2" id="meas"></div></details>
+      <div class="row" style="margin-top:10px"><input id="profName" type="text" placeholder="שם לשמירת המידות" maxlength="40" aria-label="שם לשמירת המידות" style="min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:transparent"><button class="btn sec" type="button" id="saveProf" style="flex:0 0 auto">שמירה</button></div>
+      <div id="profiles" style="margin-top:6px"></div>
+    </div>
+    <div class="card">
+      <h3>תוספת תפר</h3>
+      <div class="grid2" id="seam">
+        <label class="fld"><span>תפר (ס"מ)</span><input type="number" id="sa" min="0" max="3" step="0.1" inputmode="decimal"></label>
+        <label class="fld"><span>מכפלת (ס"מ)</span><input type="number" id="hem" min="0" max="8" step="0.5" inputmode="decimal"></label>
+        <label class="fld chk"><input type="checkbox" id="nosa"><span>בלי תוספת תפר (לשרטוט נקי)</span></label>
+      </div>
+    </div>
+  </div>
+</main>
+<section class="band">
+  <div class="card">
+    <h3>בדיקת התאמה</h3>
+    <div id="finished"></div>
+    <p id="checkHead"></p>
+    <div style="overflow-x:auto"><table class="stack"><thead><tr><th>תפר</th><th>צד א (ס"מ)</th><th>צד ב (ס"מ)</th><th>הפרש</th><th>מצב</th></tr></thead><tbody id="checks"></tbody></table></div>
+    <div id="notesWrap"><ul id="notes"></ul></div>
+    <p class="lim">אורכי התפרים נמדדים על קו התפר. בראש השרוול ההפרש הוא ריווח מכוון שמתכווץ בתפירה. כדאי לתפור קודם בגד ניסיון מבד זול.</p>
+  </div>
+  <div class="card print">
+    <h3>הדפסה בגודל אמיתי</h3>
+    <p id="pages"></p>
+    <div class="row"><label class="fld" style="flex:0 1 160px"><span>נייר</span><select id="paper"><option value="a4">A4</option><option value="letter">Letter</option></select></label></div>
+    <div class="row dlneed" style="margin-top:12px">
+      <button class="btn pri" type="button" id="pdfA4">הורדת PDF לדפים</button>
+      <button class="btn" type="button" id="pdfSheet">PDF בגיליון אחד</button>
+      <button class="btn" type="button" id="svgBtn">הורדת SVG</button>
+    </div>
+    <p class="nodlmsg">ההורדה זמינה כשהדף פתוח ב-Claude. בינתיים אפשר להעתיק את הגזרה כ-SVG.</p>
+    <div class="row" style="margin-top:8px"><button class="btn" type="button" id="copySvg">העתקת SVG</button></div>
+    <p id="dlmsg" aria-live="polite"></p>
+    <ol>
+      <li>מדפיסים בגודל 100% (גודל בפועל), בלי "התאמה לדף".</li>
+      <li>מודדים את ריבוע הבדיקה בדף הראשון: בדיוק 10 ס"מ.</li>
+      <li>חותכים לאורך המסגרת ומדביקים לפי האותיות והחצים בשולי כל דף.</li>
+      <li>את קובץ הגיליון האחד אפשר לשלוח להדפסה בפלוטר.</li>
+    </ol>
+  </div>
+</section>
+<script src="jspdf.umd.min.js"></script>
+<script>
+/* ===== Pattern drafting engine (units: cm, y grows downward) ===== */
+const PE = (() => {
+const P = (x, y) => ({ x, y });
+const add = (a, b) => P(a.x + b.x, a.y + b.y);
+const sub = (a, b) => P(a.x - b.x, a.y - b.y);
+const mul = (a, k) => P(a.x * k, a.y * k);
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const norm = a => { const l = Math.hypot(a.x, a.y) || 1; return P(a.x / l, a.y / l); };
+const lerp = (a, b, t) => P(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t);
+const perp = a => P(-a.y, a.x);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const r1 = v => Math.round(v * 10) / 10;
+
+function bez(p0, p1, p2, p3, n = 28) {
+  const o = [];
+  for (let i = 0; i <= n; i++) {
+    const t = i / n, u = 1 - t;
+    o.push(P(u*u*u*p0.x + 3*u*u*t*p1.x + 3*u*t*t*p2.x + t*t*t*p3.x,
+             u*u*u*p0.y + 3*u*u*t*p1.y + 3*u*t*t*p2.y + t*t*t*p3.y));
+  }
+  return o;
+}
+// cubic hermite: tangents m0,m1 (as vectors)
+const herm = (p0, m0, p1, m1, n) => bez(p0, add(p0, mul(m0, 1/3)), sub(p1, mul(m1, 1/3)), p1, n);
+// smooth curve through points; optional end tangent directions
+function spline(pts, t0, t1, n = 14) {
+  const out = [pts[0]];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i], b = pts[i + 1], L = dist(a, b);
+    const ta = i === 0 ? norm(t0 || sub(b, a)) : norm(sub(b, pts[i - 1]));
+    const tb = i === pts.length - 2 ? norm(t1 || sub(b, a)) : norm(sub(pts[i + 2], a));
+    out.push(...herm(a, mul(ta, L), b, mul(tb, L), n).slice(1));
+  }
+  return out;
+}
+const line = (a, b) => [a, b];
+const plen = pts => { let s = 0; for (let i = 1; i < pts.length; i++) s += dist(pts[i - 1], pts[i]); return s; };
+function at(pts, d) { // point + tangent at distance d along polyline (negative = from end)
+  const L = plen(pts); if (d < 0) d = L + d; d = clamp(d, 0, L);
+  let s = 0;
+  for (let i = 1; i < pts.length; i++) {
+    const l = dist(pts[i - 1], pts[i]);
+    if (s + l >= d || i === pts.length - 1) { const t = l ? (d - s) / l : 0; return { p: lerp(pts[i - 1], pts[i], clamp(t, 0, 1)), t: norm(sub(pts[i], pts[i - 1])) }; }
+    s += l;
+  }
+}
+function dAtY(pts, y) { let s = 0; for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], l = dist(a, b); if ((a.y - y) * (b.y - y) <= 0 && a.y !== b.y) return s + l * (y - a.y) / (b.y - a.y); s += l; } return s; }
+function yAtX(pts, x) { // first crossing
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1], b = pts[i];
+    if ((a.x - x) * (b.x - x) <= 0 && a.x !== b.x) return a.y + (b.y - a.y) * (x - a.x) / (b.x - a.x);
+  }
+  return pts[pts.length - 1].y;
+}
+function dAtX(pts, x) { // distance along polyline to crossing of vertical x
+  let s = 0;
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1], b = pts[i], l = dist(a, b);
+    if ((a.x - x) * (b.x - x) <= 0 && a.x !== b.x) return s + l * (x - a.x) / (b.x - a.x);
+    s += l;
+  }
+  return s;
+}
+const rev = p => p.slice().reverse();
+function bisect(f, lo, hi, it = 40) { // f increasing or decreasing; finds root
+  let flo = f(lo);
+  for (let i = 0; i < it; i++) { const m = (lo + hi) / 2, fm = f(m); if ((fm > 0) === (flo > 0)) { lo = m; flo = fm; } else hi = m; }
+  return (lo + hi) / 2;
+}
+
+/* ---------- piece model ---------- */
+function piece(id, name, cut) { return { id, name, cut, edges: [], lines: [], notches: [], marks: [], texts: [], grain: null, label: null }; }
+const E = (pc, id, pts, type = 'seam', sa) => { pc.edges.push({ id, pts, type, sa }); return pts; };
+const edgeOf = (pc, id) => pc.edges.find(e => e.id === id);
+const elen = (pc, id) => plen(edgeOf(pc, id).pts);
+
+function outline(pc) { const o = []; pc.edges.forEach(e => e.pts.forEach((p, i) => { if (i === 0 && o.length && dist(o[o.length - 1], p) < 1e-6) return; o.push(p); })); if (dist(o[0], o[o.length - 1]) < 1e-6) o.pop(); return o; }
+function area(pts) { let a = 0; for (let i = 0; i < pts.length; i++) { const p = pts[i], q = pts[(i + 1) % pts.length]; a += p.x * q.y - q.x * p.y; } return a / 2; }
+
+function saOf(e, opt) { if (opt.noSA) return 0; if (e.type === 'fold') return 0; if (e.sa != null) return e.sa; return e.type === 'hem' ? opt.hem : opt.sa; }
+
+// offset closed outline with per-edge distances -> cut line
+function cutLine(pc, opt) {
+  const segs = [];
+  pc.edges.forEach(e => { const d = saOf(e, opt); for (let i = 1; i < e.pts.length; i++) { const a = e.pts[i - 1], b = e.pts[i]; if (dist(a, b) > 1e-4) segs.push({ a, b, d }); } });
+  const o = outline(pc), sgn = area(o) > 0 ? 1 : -1;
+  const L = segs.map(s => { const t = norm(sub(s.b, s.a)); const n = mul(P(t.y, -t.x), sgn); return { a: add(s.a, mul(n, s.d)), b: add(s.b, mul(n, s.d)), t, n, d: s.d, v: s.a }; });
+  const out = [];
+  for (let i = 0; i < L.length; i++) {
+    const A = L[(i - 1 + L.length) % L.length], B = L[i];
+    const cr = A.t.x * B.t.y - A.t.y * B.t.x;
+    if (Math.abs(cr) < 1e-3) { out.push(lerp(A.b, B.a, 0.5)); continue; }
+    const w = sub(B.a, A.a); const tt = (w.x * B.t.y - w.y * B.t.x) / cr;
+    const X = add(A.a, mul(A.t, tt));
+    const lim = Math.max(A.d, B.d) * 3 + 0.05;
+    if (dist(X, B.v) > lim) { out.push(A.b, B.a); } else out.push(X);
+  }
+  return out;
+}
+function notch(pc, edgeId, d, count = 1) { pc.notches.push({ edge: edgeId, d, count }); }
+
+/* ---------- presets ---------- */
+const KEYS = ['bust','waist','hips','neck','backLength','shoulder','backWidth','chestWidth','armDepth','armLength','upperArm','wrist','waistToHip','waistToKnee','waistToFloor','crotchDepth','bustSpan'];
+const rowsW = {
+  34:[82,64,90,34.5,40,11.8,32.4,30.4,20.2,58,26,15,20.6,58,103,26.4,17],
+  36:[86,68,94,35.5,40.5,12,33.4,31.6,20.6,58.5,27,15.5,20.8,58.5,103.5,26.9,17.5],
+  38:[90,72,98,36.5,41,12.25,34.4,32.8,21,59,28.2,16,21,59,104,27.4,18],
+  40:[94,76,102,37.5,41.5,12.5,35.4,34,21.4,59.5,29.4,16.5,21.2,59.5,104.5,27.9,18.5],
+  42:[98,80,106,38.5,42,12.75,36.4,35.2,21.8,60,30.6,17,21.4,60,105,28.4,19],
+  44:[102,84,110,39.5,42.5,13,37.4,36.4,22.2,60.5,31.8,17.5,21.6,60.5,105.5,28.9,19.5],
+  46:[106,88,114,40.5,43,13.25,38.4,37.6,22.6,61,33,18,21.8,61,106,29.4,20]};
+const rowsM = {
+  46:[92,78,94,38,44,14.5,38,36,22,62,29,17,21,58,105,26,19],
+  48:[96,82,98,39,44.5,15,39,37,22.5,63,30,17.5,21,59,107,26.5,20],
+  50:[100,86,102,40,45,15.5,40,38,23,64,31,18,21.5,60,109,27,20],
+  52:[104,92,106,41,45.5,16,41,39,23.5,64.5,32,18.5,21.5,60,109,27.5,21],
+  54:[108,98,110,42,46,16.3,42,40,24,65,33.5,19,22,61,110,28,21]};
+const toM = (row, body) => { const m = { body }; KEYS.forEach((k, i) => m[k] = row[i]); return m; };
+const PRESETS = {};
+Object.keys(rowsW).forEach(s => PRESETS['w' + s] = toM(rowsW[s], 'w'));
+Object.keys(rowsM).forEach(s => PRESETS['m' + s] = toM(rowsM[s], 'm'));
+
+/* ---------- common pieces ---------- */
+function rectPiece(id, name, cut, w, h, o = {}) {
+  const pc = piece(id, name, cut);
+  const A = P(0, 0), B = P(w, 0), C = P(w, h), D = P(0, h);
+  E(pc, 'top', line(A, B), o.top || 'seam');
+  E(pc, 'right', line(B, C), o.right || 'seam');
+  E(pc, 'bottom', line(C, D), o.bottom || 'seam');
+  E(pc, 'left', line(D, A), o.left || 'seam');
+  pc.grain = o.grainH ? [P(w * 0.2, h / 2), P(w * 0.8, h / 2)] : [P(h < 10 ? w * 0.85 : w / 2, h * 0.15), P(h < 10 ? w * 0.85 : w / 2, h * 0.85)];
+  if (o.foldMid) pc.lines.push({ pts: [P(0, h / 2), P(w, h / 2)], style: 'fold', label: 'קו קיפול' });
+  return pc;
+}
+function patchPocket(id, name, w, h) {
+  const pc = piece(id, name, 'לגזור 2');
+  const f = 3, r = Math.min(4, w / 4);
+  const top = -f;
+  E(pc, 'top', line(P(0, top), P(w, top)), 'hem', 0.01);
+  E(pc, 'right', [P(w, top), ...herm(P(w, h - r), P(0, r * 1.6), P(w - r, h), P(-r * 1.6, 0), 10)], 'seam');
+  E(pc, 'bottom', [P(w - r, h), P(r, h)], 'seam');
+  E(pc, 'left', [...herm(P(r, h), P(-r * 1.6, 0), P(0, h - r), P(0, -r * 1.6), 10), P(0, top)], 'seam');
+  pc.lines.push({ pts: [P(0, 0), P(w, 0)], style: 'fold', label: 'קיפול' });
+  pc.grain = [P(w / 2, h * 0.2), P(w / 2, h * 0.8)];
+  return pc;
+}
+
+/* ---------- SKIRT ---------- */
+function draftSkirt(m, o, ctx = {}) {
+  const pieces = [], checks = [], notes = [];
+  const style = o.skirtStyle, L = o.skirtLength;
+  const wN = m.waist + o.waistEase;
+  const wfT = ctx.wf != null ? ctx.wf : wN / 4 + 0.5;
+  const wbT = ctx.wb != null ? ctx.wb : wN / 4 - 0.5;
+  const pre = ctx.prefix || 'skirt';
+  const zipCB = ctx.zipCB !== false;
+  let netF, netB;
+  const hipY = Math.min(m.waistToHip, L - 2);
+
+  if (style === 'circle' || style === 'half') {
+    const full = style === 'circle' ? 1 : 0.5;
+    const th = (Math.PI / 2) * full;
+    const Wtot = ctx.wf != null ? 2 * (wfT + wbT) : wN;
+    const r = Wtot / (2 * Math.PI * full);
+    const R = r + L;
+    const arc = (rad, a0, a1, n = 40) => { const o2 = []; for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; o2.push(P(rad * Math.sin(a), rad * Math.cos(a))); } return o2; };
+    const mk = (id, nm, cut, cbSeam) => {
+      const pc = piece(id, nm, cut);
+      E(pc, 'center', line(P(0, R), P(0, r)), cbSeam ? 'seam' : 'fold');
+      E(pc, 'waist', arc(r, 0, th, 30));
+      E(pc, 'side', line(P(r * Math.sin(th), r * Math.cos(th)), P(R * Math.sin(th), R * Math.cos(th))));
+      E(pc, 'hem', arc(R, th, 0, 70), 'hem', o.noSA ? 0 : 1.5);
+      pc.grain = [P(1.5, r + L * 0.2), P(1.5, r + L * 0.8)];
+      pc.label = P(R * Math.sin(th / 2) * 0.6, R * Math.cos(th / 2) * 0.6);
+      return pc;
+    };
+    const f = mk(pre + 'F', 'חזית חצאית', 'לגזור 1 בקיפול', false);
+    const b = mk(pre + 'B', 'גב חצאית', 'לגזור 2', zipCB);
+    if (zipCB) b.marks.push({ type: 'zip', p: P(0, r + Math.min(20, L - 3)) });
+    pieces.push(f, b);
+    netF = elen(f, 'waist'); netB = elen(b, 'waist');
+    notes.push(`רדיוס מותן ${r1(r)} ס"מ, רדיוס מכפלת ${r1(R)} ס"מ. רוחב בד נדרש לפחות ${r1(R + 3)} ס"מ.`);
+    checks.push({ n: 'תפר צד חזית ↔ גב', a: elen(f, 'side'), b: elen(b, 'side'), tol: 0.3 });
+  } else if (style === 'gathered' || style === 'pleated') {
+    let wq;
+    const mk = (id, nm, cut, w, foldLeft) => {
+      const pc = rectPiece(id, nm, cut, w, L, { left: foldLeft ? 'fold' : 'seam', bottom: 'hem' });
+      pc.edges[0].id = 'waist'; pc.edges[1].id = 'side'; pc.edges[2].id = 'hem'; pc.edges[3].id = 'center';
+      return pc;
+    };
+    if (style === 'gathered') {
+      wq = Math.max((m.hips + 8) / 4, wN / 4 * o.gather);
+      const f = mk(pre + 'F', 'חזית חצאית', 'לגזור 1 בקיפול', wq, true);
+      const b = mk(pre + 'B', 'גב חצאית', 'לגזור 2', wq, !zipCB);
+      [f, b].forEach(pc => pc.lines.push({ pts: [P(0.8, 1.2), P(wq - 0.8, 1.2)], style: 'gather', label: 'לכווץ' }));
+      pieces.push(f, b);
+      netF = wfT; netB = wbT;
+      notes.push(`לכווץ את קו המותן של כל חלק לרוחב ${r1(wfT)} ס"מ (חזית) ו-${r1(wbT)} ס"מ (גב), לפי הסימונים.`);
+    } else {
+      const n = o.pleats, dp = o.pleatDepth;
+      const mkP = (id, nm, cut, net, fold) => {
+        const w = net + n * 2 * dp;
+        const pc = mk(id, nm, cut, w, fold);
+        const sp = net / (n + 1);
+        for (let i = 0; i < n; i++) {
+          const x0 = sp * (i + 1) + i * 2 * dp; // pleat fold line
+          pc.lines.push({ pts: [P(x0, 0), P(x0, 12)], style: 'pleat', label: '' });
+          pc.lines.push({ pts: [P(x0 + 2 * dp, 0), P(x0 + 2 * dp, 12)], style: 'pleat2' });
+          pc.marks.push({ type: 'arrow', a: P(x0 + 2 * dp, 6), b: P(x0, 6) });
+        }
+        return pc;
+      };
+      const f = mkP(pre + 'F', 'חזית חצאית', 'לגזור 1 בקיפול', wfT, true);
+      const b = mkP(pre + 'B', 'גב חצאית', 'לגזור 2', wbT, !zipCB);
+      pieces.push(f, b);
+      netF = wfT; netB = wbT;
+      notes.push(`קפלים: לקפל מהקו המלא אל הקו המקווקו בכיוון החץ, ולתפור 12 ס"מ מלמעלה.`);
+      const hemW = 2 * (wfT + wbT) + 4 * n * 2 * dp;
+      checks.push({ n: 'רוחב חצאית בקו הירכיים', a: hemW, b: m.hips + 4, tol: 0, min: true, txt: `לפחות ${r1(m.hips + 4)}` });
+    }
+    checks.push({ n: 'תפר צד חזית ↔ גב', a: elen(pieces[0], 'side'), b: elen(pieces[1], 'side'), tol: 0.3 });
+  } else {
+    const H = m.hips + o.hipEase;
+    const hf = H / 4 + 0.5, hb = H / 4 - 0.5;
+    const flare = style === 'aline' ? o.flare : style === 'pencil' ? -2 : 0;
+    const mkSide = (w, sTake, raise, cbDrop) => {
+      const sw = P(w - sTake, -raise);
+      const cw = P(0, cbDrop);
+      const hip = P(w, hipY);
+      const sd = P(sTake * 0.8 + 0.01, hipY * 0.9);
+      const sideTop = herm(sw, sd, hip, P(0, hipY * 0.6), 20);
+      const dir = norm(P(flare, L - hipY));
+      const hemS = add(hip, mul(dir, L - hipY));
+      const side = [...sideTop, hemS];
+      const hem = herm(hemS, mul(P(-dir.y, dir.x), hemS.x * 0.8), P(0, L), P(-hemS.x * 0.8, 0), 30);
+      const wt = mul(norm(P(sd.y, -sd.x)), sw.x);
+      const waist = herm(cw, P(sw.x, 0), sw, wt, 30);
+      return { side, hem, waist, hemS, hip, sw, cw };
+    };
+    // excess and distribution
+    const ef = hf - wfT, eb = hb - wbT;
+    let sf = clamp(ef * 0.5, -3, 3), df = ef - sf; if (df < 0.6) { sf = ef; df = 0; }
+    let sb = clamp(eb * 0.5, -3, 3), db = eb - sb; if (db < 0.6) { sb = eb; db = 0; }
+    const nF = df > 3 ? 2 : df > 0 ? 1 : 0, nB = db > 4 ? 2 : db > 0 ? 1 : 0;
+    const build = (isBack, raise) => {
+      const w = isBack ? hb : hf, sTake = isBack ? sb : sf;
+      const pc = piece(pre + (isBack ? 'B' : 'F'), isBack ? 'גב חצאית' : 'חזית חצאית', isBack ? (zipCB ? 'לגזור 2' : 'לגזור 1 בקיפול') : 'לגזור 1 בקיפול');
+      const g = mkSide(w, sTake, raise, isBack ? 1 : 0);
+      E(pc, 'waist', g.waist);
+      E(pc, 'side', g.side);
+      E(pc, 'hem', g.hem, 'hem');
+      E(pc, 'center', line(P(0, L), g.cw), isBack && zipCB ? 'seam' : 'fold');
+      // darts
+      const n = isBack ? nB : nF, dTot = isBack ? db : df;
+      const dl = isBack ? 13 : 9.5;
+      const ww = g.sw.x;
+      const xs = ctx.dartX ? (isBack ? ctx.dartX.b : ctx.dartX.f) : null;
+      for (let i = 0; i < n; i++) {
+        const xc = xs && n === 1 ? xs : (n === 1 ? ww * (isBack ? 0.48 : 0.42) : ww * (isBack ? [0.36, 0.64][i] : [0.33, 0.6][i]));
+        const dw = dTot / n;
+        const a = P(xc - dw / 2, yAtX(g.waist, xc - dw / 2)), b = P(xc + dw / 2, yAtX(g.waist, xc + dw / 2));
+        const tip = P(xc, yAtX(g.waist, xc) + dl - i * 1.5);
+        pc.lines.push({ pts: [a, tip, b], style: 'dart' });
+      }
+      pc.dartTotal = dTot;
+      pc.grain = [P(Math.min(4, w * 0.2) + 1, hipY + 2), P(Math.min(4, w * 0.2) + 1, L - 6)];
+      pc.lines.push({ pts: [P(0, hipY), P(w, hipY)], style: 'guide', label: 'קו ירכיים' });
+      if (isBack && zipCB) pc.marks.push({ type: 'zip', p: P(0, hipY - 1) });
+      pc.label = P(w * 0.5, hipY + (L - hipY) * 0.4);
+      return pc;
+    };
+    const raise = 1.25;
+    const f = build(false, raise);
+    const Lf = elen(f, 'side');
+    const rb = bisect(r => elen(build(true, r), 'side') - Lf, -2, 4);
+    const b = build(true, rb);
+    pieces.push(f, b);
+    netF = elen(f, 'waist') - f.dartTotal; netB = elen(b, 'waist') - b.dartTotal;
+    checks.push({ n: 'תפר צד חזית ↔ גב', a: Lf, b: elen(b, 'side'), tol: 0.3 });
+    notch(f, 'side', hipY + 1.5); notch(b, 'side', hipY + 1.5, 2);
+    if (o.pocket === 'patch' && !ctx.noPocket) {
+      const pw = 15, ph = 16;
+      const x0 = Math.max(2, hf * 0.45 - pw / 2);
+      f.marks.push({ type: 'place', rect: [P(x0, hipY - 4), P(x0 + pw, hipY - 4 + ph)], label: 'מיקום כיס' });
+      pieces.push(patchPocket(pre + 'P', 'כיס מודבק', pw, ph));
+    }
+  }
+  return { pieces, checks, notes, netF, netB };
+}
+function waistband(id, netTotal, bw, overlap, notches, foldName) {
+  const half = netTotal / 2 + overlap;
+  const pc = rectPiece(id, 'חגורה', 'לגזור 1 בקיפול', half, 2 * bw, { left: 'fold', foldMid: true, grainH: true });
+  pc.foldName = foldName;
+  pc.edges[0].id = 'wb';
+  (notches || []).forEach(d => notch(pc, 'wb', d));
+  return pc;
+}
+
+/* ---------- BODICE ---------- */
+const FIT = {
+  fitted: { bust: 6, waist: 4, hip: 4, ah: 0, bic: 5, cap: 2.5, dart: 1 },
+  regular: { bust: 10, waist: 10, hip: 8, ah: 1.5, bic: 8, cap: 1.2, dart: 0.6 },
+  loose: { bust: 18, waist: 20, hip: 14, ah: 3, bic: 12, cap: 0.6, dart: 0 },
+  knit: { bust: 2, waist: 4, hip: 2, ah: 0.5, bic: 2, cap: 0, dart: 0 },
+};
+function draftBodice(m, o) {
+  const pieces = [], checks = [], notes = [];
+  const F = FIT[o.fit];
+  const women = m.body === 'w';
+  const B2 = (m.bust + F.bust) / 4;
+  const bw = B2, fw = B2;
+  const ys = m.armDepth + F.ah;
+  const BL = m.backLength;
+  const len = o.topLength; // from waist: 0 = waist seam, >0 extends
+  const hemY = BL + len;
+  const isLong = len > 3;
+  let nw = m.neck / 5 - 0.2;
+  const shL = m.shoulder;
+  const dB = shL * 0.33, dF = shL * 0.42;
+  // neckline style
+  const NS = { round: o.fit === 'knit' ? [2.5, 3.5, 0.5] : [0, 0, 0], scoop: [2.5, 6, 1.5], v: [1.5, 0, 0], boat: [5, -3, 0], square: [3, 5, 0], high: [-0.5, -1, 0] }[o.neckline] || [0, 0, 0];
+  const widen = NS[0];
+  const HNP0 = P(nw, -1.5);
+  const SPb = P(nw + Math.sqrt(shL ** 2 - dB ** 2), -1.5 + dB);
+  const SPf = P(nw + Math.sqrt(shL ** 2 - dF ** 2), -1.5 + dF);
+  const ub = norm(sub(SPb, HNP0)), uf = norm(sub(SPf, HNP0));
+  const HNPb = add(HNP0, mul(ub, widen)), HNPf = add(HNP0, mul(uf, widen));
+  const BWh = Math.min(m.backWidth / 2 + (F.bust > 8 ? 1 : 0), bw - 2.5);
+  const CWh = Math.min(m.chestWidth / 2 + (F.bust > 8 ? 1 : 0), fw - 3);
+  // suppression
+  const WT = (m.waist + F.waist) / 2; // half body waist target
+  const S = Math.max(0, 2 * B2 - WT);
+  let sideB, sideF, dartB, dartF, cbIn = 0;
+  const cbSeam = o.closure === 'backzip';
+  if (o.fit === 'fitted') {
+    cbIn = cbSeam ? Math.min(1, S * 0.07) : 0;
+    const rest = S - cbIn;
+    dartB = Math.min(rest * 0.27, 3.5); dartF = women ? Math.min(rest * 0.3, 4) : 0;
+    const side = (rest - dartB - dartF) / 2;
+    sideB = Math.min(side, 3); sideF = Math.min(side, 3);
+  } else if (o.fit === 'regular') { dartB = 0; dartF = 0; sideB = sideF = Math.min(S * 0.25, 2); }
+  else { dartB = dartF = 0; sideB = sideF = o.fit === 'knit' ? Math.min(S * 0.25, 1.5) : 0; }
+  const H4 = (m.hips + F.hip) / 4;
+  const flare = o.bodyFlare || 0;
+  const bust = women && F.dart > 0 ? clamp(((m.bust - 80) / 6 + 1.5) * F.dart, 1, 5) : 0;
+  const BP = P(m.bustSpan / 2, ys + 3);
+
+  function sideSeam(x0, y0, wx, wy, hipX) {
+    const pts = [P(x0, y0)];
+    if (!isLong) { pts.push(P(wx, wy)); return pts; }
+    // through waist to hip/hem
+    const hipY = wy + Math.min(m.waistToHip, len);
+    const hx = Math.max(hipX, wx);
+    const hy = hemY + (wy - BL);
+    const fx = flare * (hipY - wy) / Math.max(hy - wy, 1);
+    if (hy > hipY + 0.5) return spline([P(x0, y0), P(wx, wy), P(hx + fx, hipY), P(hx + flare, hy)], P(0, 1), P(flare * 0.3, hy - hipY), 14);
+    return spline([P(x0, y0), P(wx, wy), P(hx, hipY)], P(0, 1), P(0, 1), 14);
+  }
+  const back = piece('bodB', 'גב', cbSeam ? 'לגזור 2' : 'לגזור 1 בקיפול');
+  {
+    const ndB = NS[2];
+    const cbTop = P(0, ndB);
+    const neck = bez(cbTop, P(HNPb.x * 0.55, ndB), add(HNPb, mul(perp(ub), 0.9 + ndB * 0.3)), HNPb, 20);
+    const sh = line(HNPb, SPb);
+    const mid = P(BWh, (SPb.y + ys) / 2 + 1.5);
+    const arm = [...herm(SPb, mul(perp(ub), (mid.y - SPb.y) * 1.2), mid, P(0, (ys - mid.y) * 1.3), 16),
+      ...herm(mid, P(0, (ys - mid.y) * 1.5), P(bw, ys), P((bw - BWh) * 1.6, 0), 14).slice(1)];
+    const side = sideSeam(bw, ys, bw - sideB, BL, H4);
+    const hy = side[side.length - 1].y, hx = side[side.length - 1].x;
+    const hem = line(P(hx, hy), P(cbIn, hy));
+    const cb = cbSeam ? spline([P(cbIn, hy), ...(isLong ? [P(cbIn, BL)] : []), P(0, ys * 0.55), cbTop], null, P(0, -1), 10) : line(P(0, hy), cbTop);
+    if (!cbSeam) hem[1] = P(0, hy);
+    E(back, 'neck', neck); E(back, 'shoulder', sh); E(back, 'armhole', arm);
+    E(back, 'side', side); E(back, 'hem', hem, isLong ? 'hem' : 'seam'); E(back, 'cb', cb, cbSeam ? 'seam' : 'fold');
+    if (dartB > 0) {
+      const xc = BWh * 0.55;
+      const top = P(xc, ys + 2), bot = isLong ? P(xc, BL + 12) : null;
+      const yw = BL;
+      const a = P(xc - dartB / 2, yw), b = P(xc + dartB / 2, yw);
+      back.lines.push({ pts: bot ? [top, a, bot, b, top] : [a, top, b], style: 'dart' });
+      back.dartX = xc;
+    }
+    back.dart = dartB;
+    if (cbSeam) back.marks.push({ type: 'zip', p: P(0, (isLong ? BL + Math.min(16, len - 3) : BL) - 0) });
+    back.grain = [P(Math.max(3, BWh * 0.3), ys - 6), P(Math.max(3, BWh * 0.3), hy - 4)];
+    back.lines.push({ pts: [P(0, ys), P(bw, ys)], style: 'guide', label: 'קו חזה' });
+    if (isLong) back.lines.push({ pts: [P(0, BL), P(bw, BL)], style: 'guide', label: 'קו מותן' });
+    back.label = P(bw * 0.5, ys + (hy - ys) * 0.45);
+  }
+  const front = piece('bodF', 'חזית', o.closure === 'buttons' ? 'לגזור 2' : 'לגזור 1 בקיפול');
+  {
+    let nd = m.neck / 5 + 0.8 + NS[1] + (o.neckDepth || 0);
+    const cfTopY = -1.5 + Math.max(nd, 1.5);
+    let neck;
+    if (o.neckline === 'v') {
+      const vy = -1.5 + Math.max(m.neck / 5 + 0.8 + 9 + (o.neckDepth || 0), 6);
+      neck = bez(P(0, vy), P(HNPf.x * 0.35, vy - (vy - HNPf.y) * 0.4), add(HNPf, mul(perp(uf), (vy - HNPf.y) * 0.35)), HNPf, 16);
+    } else if (o.neckline === 'square') {
+      neck = [P(0, cfTopY), P(HNPf.x - 0.3, cfTopY), ...bez(P(HNPf.x - 0.3, cfTopY), P(HNPf.x - 0.3, cfTopY - 1), P(HNPf.x, HNPf.y + 2), HNPf, 6).slice(1)];
+    } else {
+      neck = bez(P(0, cfTopY), P(HNPf.x * 0.6, cfTopY), add(HNPf, mul(perp(uf), (cfTopY - HNPf.y) * 0.55)), HNPf, 24);
+    }
+    const sh = line(HNPf, SPf);
+    const mid = P(CWh, (SPf.y + ys) / 2 + 2);
+    const arm = [...herm(SPf, mul(perp(uf), (mid.y - SPf.y) * 1.2), mid, P(0, (ys - mid.y) * 1.2), 16),
+      ...herm(mid, P(0, (ys - mid.y) * 1.7), P(fw, ys), P((fw - CWh) * 1.7, 0), 14).slice(1)];
+    const wy = BL + bust;
+    const side = sideSeam(fw, ys, fw - sideF, wy, H4);
+    const hy = side[side.length - 1].y, hx = side[side.length - 1].x;
+    const drop = women && F.dart === 0 ? 1 : 0;
+    const ext = o.closure === 'buttons' ? 2 : 0, facing = o.closure === 'buttons' ? 5.5 : 0;
+    const hem = drop ? herm(P(hx, hy), P(-hx, 0), P(0, hy + drop), P(-hx, 0), 14) : line(P(hx, hy), P(0, hy));
+    const yEnd = hem[hem.length - 1].y;
+    if (ext) {
+      // grown-on button extension + facing, fold at x=-ext
+      const fx = -ext;
+      const fwid = facing;
+      const src = [P(fx, cfTopY), ...neck.filter(p => p.x < fx + fwid), P(fx + fwid, yAtX(neck, fx + fwid) || cfTopY)];
+      const facingTop = src.map(p => P(2 * fx - p.x, p.y)).reverse();
+      const fOuter = fx - fwid;
+      E(front, 'neck', [P(fx, cfTopY), ...neck]);
+      E(front, 'shoulder', sh); E(front, 'armhole', arm); E(front, 'side', side);
+      E(front, 'hem', [...hem.slice(0, -1), P(0, yEnd), P(fOuter, yEnd)], 'hem');
+      E(front, 'facing', [P(fOuter, yEnd), facingTop[0]], 'seam');
+      E(front, 'facingTop', facingTop, 'seam');
+      front.lines.push({ pts: [P(fx, cfTopY), P(fx, yEnd)], style: 'fold', label: 'קיפול' });
+      front.lines.push({ pts: [P(0, cfTopY), P(0, yEnd)], style: 'guide', label: 'אמצע חזית' });
+      const nb = Math.max(4, Math.round((yEnd - cfTopY - 3) / 9) + 1);
+      for (let i = 0; i < nb; i++) front.marks.push({ type: 'button', p: P(0, cfTopY + 1.5 + i * (yEnd - cfTopY - 8) / (nb - 1)) });
+    } else {
+      E(front, 'neck', neck);
+      E(front, 'shoulder', sh); E(front, 'armhole', arm); E(front, 'side', side);
+      E(front, 'hem', hem, isLong ? 'hem' : 'seam');
+      E(front, 'cf', line(P(0, yEnd), P(0, cfTopY)), 'fold');
+    }
+    if (bust > 0) {
+      const y1 = ys + 4.5;
+      const sp = side;
+      // legs on side seam (near-straight segment from (fw,ys) down)
+      const s0 = at(sp, 4.5).p, s1 = at(sp, 4.5 + bust).p;
+      const mp = lerp(s0, s1, 0.5);
+      const apex = add(BP, mul(norm(sub(mp, BP)), 2.5));
+      front.lines.push({ pts: [s0, apex, s1], style: 'dart' });
+      front.bustLegs = [4.5, 4.5 + bust];
+    }
+    if (dartF > 0) {
+      const xc = BP.x;
+      const top = P(xc, BP.y + 2.5), bot = isLong ? P(xc, wy + 10) : null;
+      const a = P(xc - dartF / 2, wy), b = P(xc + dartF / 2, wy);
+      front.lines.push({ pts: bot ? [top, a, bot, b, top] : [a, top, b], style: 'dart' });
+      front.dartX = xc;
+    }
+    if (women) front.marks.push({ type: 'bp', p: BP });
+    front.dart = dartF;
+    front.grain = [P(Math.max(4, CWh * 0.45), ys - 5), P(Math.max(4, CWh * 0.45), hy - 4)];
+    front.lines.push({ pts: [P(0, ys), P(fw, ys)], style: 'guide', label: 'קו חזה' });
+    if (isLong) front.lines.push({ pts: [P(0, wy), P(fw, wy)], style: 'guide', label: 'קו מותן' });
+    front.label = P(fw * 0.55, ys + (hy - ys) * 0.55);
+    front.cfTopY = cfTopY; front.ext = ext;
+    if (o.pocket === 'chest') {
+      const pw = 11, ph = 12.5, x0 = Math.max(ext + 2, CWh * 0.5 - pw / 2 + 1), y0 = ys - 3;
+      front.marks.push({ type: 'place', rect: [P(x0, y0), P(x0 + pw, y0 + ph)], label: 'מיקום כיס' });
+      pieces.push(patchPocket('pocket', 'כיס חזה', pw, ph));
+    }
+  }
+  pieces.unshift(front, back);
+  // matching seams
+  const bSideLen = elen(back, 'side');
+  const fSideLen = elen(front, 'side') - bust;
+  checks.push({ n: 'תפר כתף חזית ↔ גב', a: elen(front, 'shoulder'), b: elen(back, 'shoulder'), tol: 0.3 });
+  checks.push({ n: 'תפר צד חזית ↔ גב' + (bust ? ' (אחרי סגירת פנס חזה)' : ''), a: fSideLen, b: bSideLen, tol: 0.4 });
+  // notches
+  notch(back, 'side', 2); notch(front, 'side', 2);
+  const AHf = elen(front, 'armhole'), AHb = elen(back, 'armhole');
+  const nf = AHf * 0.38, nb2 = AHb * 0.38;
+  notch(front, 'armhole', -nf); notch(back, 'armhole', -nb2, 2);
+  if (isLong) { notch(back, 'side', dAtY(edgeOf(back, 'side').pts, BL)); notch(front, 'side', dAtY(edgeOf(front, 'side').pts, BL + bust)); }
+  const neckF = elen(front, 'neck') - (front.ext || 0), neckB = elen(back, 'neck');
+  const res = { pieces, checks, notes, AHf, AHb, nf, nb: nb2, neckF, neckB, front, back,
+    waistF: !isLong ? elen(front, 'hem') - dartF : null, waistB: !isLong ? elen(back, 'hem') - dartB - (cbSeam ? 0 : 0) : null,
+    dartXF: front.dartX, dartXB: back.dartX,
+    finished: { bust: 4 * B2, waist: 2 * (2 * B2 - sideB - sideF - dartB - dartF - cbIn), hip: isLong && len >= m.waistToHip ? 4 * Math.max(H4, B2 - sideB) : null } };
+  // head opening check for pullovers
+  const neckTotal = 2 * (neckF + neckB);
+  if (o.closure === 'none') {
+    const need = o.fit === 'knit' ? 46 : 58;
+    checks.push({ n: 'פתח ראש (היקף מחשוף)', a: neckTotal, b: need, tol: 0, min: true, txt: `לפחות ${need}` });
+  }
+  // sleeve
+  if (o.sleeveLen !== 'none') pieces.push(...draftSleeve(m, o, res));
+  // collar
+  if (o.collar === 'stand' || o.collar === 'shirt') {
+    const Lc = neckB + neckF + (front.ext ? front.ext : 0);
+    const h = o.collar === 'stand' ? 3.5 : 7;
+    const pc = piece('collar', o.collar === 'stand' ? 'צווארון עומד' : 'צווארון', 'לגזור 2 בקיפול');
+    if (o.collar === 'stand') {
+      const bot = herm(P(0, 0), P(Lc * 0.9, 0), P(Lc, -1.2), P(Lc * 0.9, -0.6), 20);
+      const top = herm(P(Lc - 1.2, -1.2 - h), P(-Lc * 0.9, 0.5), P(0, -h), P(-Lc * 0.9, 0), 20);
+      E(pc, 'neck', bot); E(pc, 'end', [P(Lc, -1.2), ...bez(P(Lc, -1.2), P(Lc, -h * 0.7 - 1.2), P(Lc - 0.3, -h - 1.2), P(Lc - 1.2, -1.2 - h), 8).slice(1)]);
+      E(pc, 'top', top); E(pc, 'cb', line(P(0, -h), P(0, 0)), 'fold');
+    } else {
+      const bot = herm(P(0, 0), P(Lc * 0.9, 0), P(Lc, -0.8), P(Lc * 0.9, -0.6), 20);
+      E(pc, 'neck', bot); E(pc, 'end', line(P(Lc, -0.8), P(Lc + 1.8, -h - 0.4)));
+      E(pc, 'top', herm(P(Lc + 1.8, -h - 0.4), P(-Lc, 0.6), P(0, -h), P(-Lc * 0.9, 0), 20)); E(pc, 'cb', line(P(0, -h), P(0, 0)), 'fold');
+    }
+    notch(pc, 'neck', neckB);
+    pc.grain = [P(Lc * 0.25, -h / 2), P(Lc * 0.75, -h / 2)];
+    pc.label = P(Lc * 0.5, -h * 0.55);
+    pieces.push(pc);
+    checks.push({ n: 'קו מחשוף ↔ צווארון (חצי)', a: neckB + neckF + (front.ext || 0), b: elen(pc, 'neck'), tol: 0.4 });
+    notch(back, 'neck', -0.001);
+  } else if (o.collar === 'band') {
+    const tot = neckTotal * 0.85;
+    const pc = rectPiece('neckband', 'פס צוואר (ריב)', 'לגזור 1 בקיפול', tot / 2, 5, { left: 'fold', foldMid: true, grainH: false });
+    pieces.push(pc);
+    notes.push(`פס הצוואר קצר ב-15% מהמחשוף (${r1(tot)} מול ${r1(neckTotal)} ס"מ) ונמתח בתפירה. מתאים לבד סריג גמיש.`);
+  }
+  return res;
+}
+
+/* ---------- SLEEVE ---------- */
+function draftSleeve(m, o, bod) {
+  const F = FIT[o.fit];
+  const AH = bod.AHf + bod.AHb;
+  const puff = o.sleeveStyle === 'puff';
+  let W = m.upperArm + F.bic + (puff ? 6 : 0);
+  const target = AH + F.cap + (puff ? 7 : 0);
+  const cap = (ch, W) => {
+    const C = P(0, 0), Ub = P(-W / 2, ch), Uf = P(W / 2, ch);
+    const half = (U, sgn, bul, hol) => {
+      const ch2 = sub(C, U), n = norm(P(ch2.y * sgn, -ch2.x * sgn));
+      const q1 = add(lerp(U, C, 0.25), mul(n, hol)), q2 = add(lerp(U, C, 0.62), mul(n, -bul));
+      return spline([U, q1, q2, C], P(-sgn * 0.6, -1), P(-sgn, 0), 12);
+    };
+    const s = W / 34;
+    const b = half(Ub, -1, 1.5 * s + ch * 0.02, 0.6 * s), f = half(Uf, 1, 1.7 * s + ch * 0.02, 1.0 * s);
+    return { back: b, front: f, len: plen(b) + plen(f) };
+  };
+  let ch = 6;
+  for (let k = 0; k < 4; k++) {
+    const lo = cap(1.5, W).len, hi = cap(W * 0.55, W).len;
+    if (lo > target) { W -= (lo - target) + 0.5; continue; }
+    if (hi < target) { W += (target - hi) + 0.5; continue; }
+    ch = bisect(c => cap(c, W).len - target, 1.5, W * 0.55);
+    break;
+  }
+  const c = cap(ch, W);
+  const frac = { cap: 0, short: 0.32, elbow: 0.58, three: 0.76, long: 1 }[o.sleeveLen];
+  let SL = o.sleeveLen === 'cap' ? ch + 4 : Math.max(ch + 8, m.armLength * frac + (o.sleeveLen === 'long' && o.cuff ? -4 : 0));
+  let hemW;
+  const st = o.sleeveStyle;
+  const wristMin = Math.max(m.wrist + 6, 23);
+  const atL = W + (wristMin - W) * clamp((SL - ch) / Math.max(m.armLength - ch, 1), 0, 1);
+  if (st === 'fitted') hemW = Math.max(atL, wristMin);
+  else if (st === 'straight') hemW = o.sleeveLen === 'long' ? Math.max(W * 0.8, wristMin + 4) : W * 0.94;
+  else if (st === 'bell') hemW = W * 1.45;
+  else hemW = W * 1.15;
+  if (o.cuff && o.sleeveLen === 'long') hemW = Math.max(hemW, m.wrist + 9);
+  const pc = piece('sleeve', 'שרוול', 'לגזור 2 (זוג)');
+  const Ub = P(-W / 2, ch), Uf = P(W / 2, ch);
+  const Hb = P(-hemW / 2, SL), Hf = P(hemW / 2, SL);
+  E(pc, 'capB', c.back); E(pc, 'capF', rev(c.front));
+  E(pc, 'underF', line(Uf, Hf));
+  E(pc, 'hem', st === 'bell' || st === 'puff' ? herm(Hf, P(-hemW * 0.5, 1.2), Hb, P(-hemW * 0.5, -1.2), 20) : line(Hf, Hb), 'hem');
+  E(pc, 'underB', line(Hb, Ub));
+  const capF = plen(c.front), capB = plen(c.back);
+  const easeF = capF - bod.AHf, easeB = capB - bod.AHb;
+  // notches proportionally
+  notch(pc, 'capF', -(bod.nf + easeF * 0.25));
+  notch(pc, 'capB', bod.nb + easeB * 0.25, 2);
+  const crownD = bod.AHb + (capF + capB - AH) * bod.AHb / AH;
+  if (crownD <= capB) notch(pc, 'capB', crownD); else notch(pc, 'capF', crownD - capB);
+  pc.lines.push({ pts: [Ub, Uf], style: 'guide', label: 'קו זרוע' });
+  if (SL > m.armLength * 0.6) { const ey = ch + (m.armLength * 0.58 - ch); pc.lines.push({ pts: [P(-W / 2 + (W - hemW) / 2 * (ey - ch) / (SL - ch), ey), P(W / 2 - (W - hemW) / 2 * (ey - ch) / (SL - ch), ey)], style: 'guide', label: 'מרפק' }); }
+  if (puff) pc.lines.push({ pts: c.back.slice(Math.floor(c.back.length * 0.45)).concat(rev(c.front).slice(1, Math.ceil(c.front.length * 0.55))).map(p => add(p, P(0, 1.2))), style: 'gather', label: 'לכווץ' });
+  pc.grain = [P(0, ch + 2), P(0, SL - 3)];
+  pc.label = P(0, ch + (SL - ch) * 0.45);
+  const out = [pc];
+  bod.checks.push({ n: 'בית יד ↔ ראש שרוול', a: bod.AHf + bod.AHb, b: capF + capB, tol: 0, ease: [F.cap - 0.6 + (puff ? 7 : 0), F.cap + 0.8 + (puff ? 7 : 0)], txt: `ריווח ${r1(capF + capB - AH)} ס"מ` });
+  bod.checks.push({ n: 'תפר תחתון שרוול', a: elen(pc, 'underF'), b: elen(pc, 'underB'), tol: 0.2 });
+  if (puff && SL < m.armLength * 0.7) {
+    const bandL = m.upperArm * (SL - ch < 12 ? 1 : 0.9) + 3;
+    out.push(rectPiece('sband', 'פס שרוול', 'לגזור 2', bandL, 6, { foldMid: true, grainH: true }));
+  }
+  if (o.cuff && o.sleeveLen === 'long') {
+    out.push(rectPiece('cuff', 'חפת', 'לגזור 2', m.wrist + 6 + 2, 12, { foldMid: true, grainH: true }));
+    pc.marks.push({ type: 'slit', a: P(-hemW / 4, SL), b: P(-hemW / 4, SL - 9) });
+    bod.notes.push(`בשרוול ארוך עם חפת: לחתוך פתח של 9 ס"מ במקום המסומן ולקפל קפל אחד או שניים כדי שהשרוול יתאים לחפת.`);
+  }
+  bod.capHeight = ch; bod.bicep = W;
+  return out;
+}
+
+/* ---------- PANTS ---------- */
+function draftPants(m, o) {
+  const pieces = [], checks = [], notes = [];
+  const H = m.hips + o.hipEase;
+  const hfP = H / 4 - 1, hbP = H / 4 + 1;
+  const fe = H / 16, be = H / 9.5;
+  const CR = m.crotchDepth + 1 + (o.rise === 'high' ? 0 : 0);
+  const riseCut = o.rise === 'low' ? 4 : o.rise === 'high' ? -3 : 0; // waist lowered by
+  const yH = m.waistToHip;
+  const yK = m.waistToKnee - 4;
+  const lenMap = { full: m.waistToFloor - 2, ankle: m.waistToFloor - 8, capri: m.waistToKnee + 18, knee: m.waistToKnee + 3, shorts: m.crotchDepth + 9 };
+  const L = lenMap[o.pantLen];
+  const legC = { straight: 0.45, slim: 0.35, wide: 0.62, flare: 0.56 }[o.leg] * H;
+  const hemF0 = legC / 2 - 2, hemB0 = legC / 2 + 2;
+  let kneeF = { straight: hemF0 + 1, slim: hemF0 + 4, wide: hemF0 * 0.96, flare: hemF0 * 0.72 }[o.leg];
+  let kneeB = { straight: hemB0 + 1, slim: hemB0 + 4, wide: hemB0 * 0.96, flare: hemB0 * 0.72 }[o.leg];
+  const kneeMin = 0.42 * H + 2;
+  if (kneeF + kneeB < kneeMin) { const k = kneeMin / (kneeF + kneeB); kneeF *= k; kneeB *= k; }
+  const xcF = (hfP - fe) / 2, xcB = (hbP - be) / 2;
+  const legAt = (y, crX, sideX, xc, knee, hem, inner) => { // x at given y for leg lines
+    if (y <= yK) { const t = (y - CR) / (yK - CR); return inner ? crX + (xc - knee / 2 - crX) * t : sideX + (xc + knee / 2 - sideX) * t; }
+    const t = (y - yK) / Math.max(L - yK, 1); return inner ? xc - knee / 2 + ((xc - hem / 2) - (xc - knee / 2)) * t : xc + knee / 2 + ((xc + hem / 2) - (xc + knee / 2)) * t;
+  };
+  const elastic = o.closure === 'elastic';
+  const wN = m.waist + 1;
+  // FRONT
+  const fWn = elastic ? hfP : wN / 4 - 0.5;
+  const front = piece('pantF', 'חזית מכנס', 'לגזור 2');
+  let eF = (hfP - 1) - fWn; let sF = Math.min(Math.max(eF, 0), 1.5), dF = eF - sF; if (dF < 0.8) { sF = eF; dF = 0; }
+  if (elastic) { sF = 0; dF = 0; }
+  const cfW = P(elastic ? 0 : 1, riseCut ? riseCut * (elastic ? 1 : 1) : 0);
+  const sideW = P(hfP - sF, riseCut);
+  const knF = P(xcF - kneeF / 2, yK), kxF = P(xcF + kneeF / 2, yK);
+  const short = L <= yK + 0.5;
+  const hemF = short ? null : hemF0;
+  const crPF = P(-fe, CR), hemInF = P(xcF - hemF0 / 2, L);
+  const innerF = short ? [crPF, P(legAt(L, -fe, hfP, xcF, kneeF, hemF0, true), L)] : [...spline([crPF, add(lerp(crPF, knF, 0.45), P(0.5, 0)), knF], P(0.15, 1), sub(hemInF, knF), 10), hemInF];
+  const outerF = short ? [...herm(sideW, P(sF * 0.5, yH * 0.9), P(hfP, yH), P(0, yH * 0.7), 14), P(legAt(L, -fe, hfP, xcF, kneeF, hemF0, false), L)]
+    : [...spline([sideW, P(hfP, yH), P(hfP - 0.4, CR + 4), kxF], P(sF * 0.25, 4), sub(P(xcF + hemF0 / 2, L), kxF), 10), P(xcF + hemF0 / 2, L)];
+  const crF = herm(P(0, Math.max(yH, riseCut + 2)), P(0, (CR - yH) * 1.3), P(-fe, CR), P(-fe * 1.4, 0), 16);
+  const fly = !elastic && o.closure === 'fly';
+  // edges: waist (cf->side), outseam(side->hem), hem, inseam (hem->crotch), crotch (crotch->cf)
+  E(front, 'waist', line(cfW, sideW));
+  E(front, 'out', outerF);
+  E(front, 'hem', line(outerF[outerF.length - 1], innerF[innerF.length - 1]), 'hem');
+  E(front, 'in', rev(innerF));
+  const crotchUp = [...rev(crF), cfW];
+  if (fly) {
+    const fyE = yH + 1.5; // fly end
+    const fw = 3.5;
+    const cut = crotchUp.filter(p => p.y > fyE + 1.5);
+    E(front, 'crotch', cut);
+    const lp = cut[cut.length - 1];
+    E(front, 'fly', [lp, ...herm(P(lp.x, lp.y), P(-fw, -1.5), P(-fw + cfW.x * 0.6, fyE), P(0, -2), 8).slice(1), P(-fw + cfW.x, cfW.y)], 'seam');
+    front.edges[0].pts = [P(-fw + cfW.x, cfW.y), sideW];
+    front.edges.push(front.edges.shift()); // keep order consistent: move waist to end
+    front.lines.push({ pts: [cfW, P(0, yH), P(0, fyE + 1.5)], style: 'guide', label: 'אמצע חזית' });
+    front.lines.push({ pts: [P(-fw + 0.6, fyE - 0.2), P(cfW.x * 0.3, fyE - 0.2)], style: 'guide' });
+    front.marks.push({ type: 'zip', p: P(0, fyE) });
+    front.cfSeamLen = plen(cut);
+  } else {
+    E(front, 'crotch', crotchUp);
+    front.cfSeamLen = plen(crotchUp);
+  }
+  if (dF > 0) {
+    const xc = xcF + 1, a = P(xc - dF / 2, riseCut), b = P(xc + dF / 2, riseCut);
+    front.lines.push({ pts: [a, P(xc, riseCut + 9), b], style: 'dart' });
+  }
+  front.lines.push({ pts: [P(xcF, riseCut + 3), P(xcF, L - 3)], style: 'grain' });
+  front.grain = [P(xcF, CR + 3), P(xcF, L - 6)];
+  front.lines.push({ pts: [P(-fe, CR), P(hfP, CR)], style: 'guide', label: 'קו ישיבה' });
+  front.lines.push({ pts: [P(0, yH), P(hfP, yH)], style: 'guide', label: 'קו ירכיים' });
+  if (!short) front.lines.push({ pts: [knF, kxF], style: 'guide', label: 'ברך' });
+  front.label = P(xcF, CR + (Math.min(L, yK) - CR) * 0.4 + 6);
+  const inF = elen(front, 'in'), outF = elen(front, 'out');
+  // BACK (x positive toward side, CB at hip x=0)
+  const buildBack = (drop, sideY) => {
+    const pc = piece('pantB', 'גב מכנס', 'לגזור 2');
+    const sl = 3.5, rb = 2.5 + (H - 96) * 0.04;
+    const cbW0 = P(sl, -rb);
+    const d = norm(sub(P(0, yH), cbW0));
+    const cbW = add(cbW0, mul(d, riseCut / Math.max(d.y, 0.5)));
+    const bWn = elastic ? hbP : wN / 4 + 0.5;
+    const eB = (hbP - sl) - bWn;
+    let dB = elastic ? 0 : clamp(eB * 0.65, 0, 6);
+    if (dB < 0.8) dB = 0;
+    const wlen = bWn + dB;
+    const sy = riseCut + sideY;
+    const sx = cbW.x + Math.sqrt(Math.max(wlen ** 2 - (sy - cbW.y) ** 2, 1));
+    const sideW2 = P(Math.min(sx, hbP + 1.5), sy);
+    const kn = P(xcB - kneeB / 2, yK), kx = P(xcB + kneeB / 2, yK);
+    const crP = P(-be, CR + drop);
+    const inner = short ? [crP, P(legAt(L, -be, hbP, xcB, kneeB, hemB0, true), L)] : spline([crP, add(lerp(crP, kn, 0.45), P(0.8, 0)), kn], P(0.25, 1), sub(P(xcB - hemB0 / 2, L), kn), 10).concat([P(xcB - hemB0 / 2, L)]);
+    const outer = short ? [...herm(sideW2, P(0.5, yH), P(hbP, yH), P(0, yH * 0.7), 14), P(legAt(L, -be, hbP, xcB, kneeB, hemB0, false), L)]
+      : [...spline([sideW2, P(hbP, yH), P(hbP - 0.5, CR + 4), kx], P((hbP - sideW2.x) * 0.3, 4), sub(P(xcB + hemB0 / 2, L), kx), 10), P(xcB + hemB0 / 2, L)];
+    const cbHip = P(0, yH);
+    const cr = [crP, ...herm(crP, P(be * 1.5, 0), cbHip, mul(d, -(CR - yH) * 1.4), 16).slice(1), cbW];
+    E(pc, 'waist', line(cbW, sideW2));
+    E(pc, 'out', outer);
+    E(pc, 'hem', line(outer[outer.length - 1], inner[inner.length - 1]), 'hem');
+    E(pc, 'in', rev(inner));
+    E(pc, 'crotch', cr);
+    if (dB > 0) {
+      const n = dB > 3 ? 2 : 1;
+      const wl = pc.edges[0].pts, u = norm(sub(wl[1], wl[0])), nn = P(-u.y, u.x);
+      for (let i = 0; i < n; i++) {
+        const t = n === 1 ? 0.45 : [0.33, 0.62][i];
+        const c0 = lerp(wl[0], wl[1], t * (bWn / wlen) + (dB / wlen) * (i + 0.5) / n);
+        const w2 = dB / n / 2;
+        pc.lines.push({ pts: [add(c0, mul(u, -w2)), add(c0, mul(nn, n === 1 ? 13 : 11.5 - i)), add(c0, mul(u, w2))], style: 'dart' });
+      }
+    }
+    pc.lines.push({ pts: [P(-be, CR), P(hbP, CR)], style: 'guide', label: 'קו ישיבה' });
+    pc.lines.push({ pts: [P(0, yH), P(hbP, yH)], style: 'guide', label: 'קו ירכיים' });
+    if (!short) pc.lines.push({ pts: [kn, kx], style: 'guide', label: 'ברך' });
+    pc.grain = [P(xcB, CR + 3), P(xcB, L - 6)];
+    pc.label = P(xcB, CR + (Math.min(L, yK) - CR) * 0.4 + 6);
+    pc.wNet = wlen - dB; pc.cbW = cbW; pc.kneeD = dist(P(xcB - hemB0 / 2, L), kn);
+    return pc;
+  };
+  let drop = bisect(dr => elen(buildBack(dr, 0), 'in') - inF, -1, 5);
+  let sideY = bisect(sy => elen(buildBack(drop, sy), 'out') - outF, -4, 6);
+  drop = bisect(dr => elen(buildBack(dr, sideY), 'in') - inF, -1, 5);
+  const back = buildBack(drop, sideY);
+  if (o.pocket === 'back') {
+    const pw = 14, ph = 15, c = lerp(back.cbW, back.edges[0].pts[1], 0.5);
+    back.marks.push({ type: 'place', rect: [P(c.x - pw / 2, c.y + 7), P(c.x + pw / 2, c.y + 7 + ph)], label: 'מיקום כיס' });
+  }
+  pieces.push(front, back);
+  if (o.pocket === 'back') pieces.push(patchPocket('ppocket', 'כיס אחורי', 14, 15));
+  notch(front, 'out', yH - riseCut); notch(back, 'out', yH - riseCut, 2);
+  if (!short) { notch(front, 'in', dist(P(xcF - hemF0 / 2, L), knF)); notch(back, 'in', back.kneeD, 2); }
+  checks.push({ n: 'תפר פנימי חזית ↔ גב', a: inF, b: elen(back, 'in'), tol: 0.3 });
+  checks.push({ n: 'תפר חיצוני חזית ↔ גב', a: outF, b: elen(back, 'out'), tol: 0.3 });
+  const netF = elen(front, 'waist') - dF - (fly ? 3.5 - (elastic ? 0 : 0) : 0);
+  const netB = back.wNet;
+  const crotchTot = front.cfSeamLen + elen(back, 'crotch');
+  notes.push(`אורך תפר הישיבה (חזית+גב): ${r1(crotchTot)} ס"מ. מדדו ממותן קדמי דרך המפשעה למותן אחורי כדי להשוות.`);
+  if (elastic) notes.push(`גומי: לחתוך באורך ${r1(m.waist - 4)} ס"מ ולהשחיל בחגורה.`);
+  return { pieces, checks, notes, netF, netB, finished: { hip: 4 * (H / 4), waist: 2 * (netF + netB) } };
+}
+
+/* ---------- garments ---------- */
+const GARMENTS = {
+  skirt: { name: 'חצאית', d: { skirtStyle: 'aline', skirtLength: 60, waistEase: 1, hipEase: 4, flare: 6, gather: 2, pleats: 3, pleatDepth: 3, wbWidth: 3.5, pocket: 'none' } },
+  pants: { name: 'מכנסיים', d: { leg: 'straight', pantLen: 'full', rise: 'regular', closure: 'fly', hipEase: 4, wbWidth: 4, pocket: 'back' } },
+  shirt: { name: 'חולצה מכופתרת', d: { fit: 'regular', topLength: 26, neckline: 'round', neckDepth: 0, sleeveLen: 'long', sleeveStyle: 'straight', cuff: true, collar: 'shirt', closure: 'buttons', pocket: 'chest', bodyFlare: 0 } },
+  top: { name: 'טופ / בלוזה', d: { fit: 'fitted', topLength: 20, neckline: 'scoop', neckDepth: 0, sleeveLen: 'short', sleeveStyle: 'fitted', cuff: false, collar: 'none', closure: 'backzip', pocket: 'none', bodyFlare: 2 } },
+  tshirt: { name: 'טי-שירט', d: { fit: 'knit', topLength: 24, neckline: 'round', neckDepth: 0, sleeveLen: 'short', sleeveStyle: 'straight', cuff: false, collar: 'band', closure: 'none', pocket: 'none', bodyFlare: 1 } },
+  dress: { name: 'שמלה', d: { dressStyle: 'waist', fit: 'fitted', neckline: 'round', neckDepth: 0, sleeveLen: 'short', sleeveStyle: 'puff', cuff: false, collar: 'none', closure: 'backzip', pocket: 'none', skirtStyle: 'gathered', skirtLength: 62, waistEase: 1, hipEase: 4, flare: 8, gather: 2, pleats: 4, pleatDepth: 2.5, bodyFlare: 6, topLength: 0 } },
+};
+
+function draft(g, m, o, opt) {
+  let r;
+  const ob = o;
+  if (g === 'skirt') {
+    r = draftSkirt(m, o);
+    if (o.wbWidth > 0) {
+      const net = 2 * (r.netF + r.netB);
+      const wb = waistband('wb', net, o.wbWidth, 1.5, [r.netF], 'אמצע חזית');
+      r.pieces.push(wb);
+      r.checks.push({ n: 'מותן חצאית ↔ חגורה', a: net, b: 2 * (elen(wb, 'wb') - 1.5), tol: 0.3 });
+    }
+    r.finished = { waist: 2 * (r.netF + r.netB), hip: m.hips + o.hipEase };
+  } else if (g === 'pants') {
+    r = draftPants(m, o);
+    const net = 2 * (r.netF + r.netB);
+    const wb = waistband('wb', net, o.closure === 'elastic' ? 4 : o.wbWidth, o.closure === 'elastic' ? 0.0 : 2, [r.netB], 'אמצע גב');
+    if (o.closure === 'elastic') { wb.edges[3].type = 'fold'; wb.cut = 'לגזור 1 בקיפול'; }
+    r.pieces.push(wb);
+    r.checks.push({ n: 'מותן מכנס ↔ חגורה', a: net, b: 2 * (elen(wb, 'wb') - (o.closure === 'elastic' ? 0 : 2)), tol: 0.3 });
+  } else if (g === 'dress') {
+    const bo = Object.assign({}, ob, { topLength: o.dressStyle === 'shift' ? o.skirtLength : 0, bodyFlare: o.dressStyle === 'shift' ? o.flare : 0 });
+    r = draftBodice(m, bo);
+    if (o.dressStyle !== 'shift') {
+      const sk = draftSkirt(m, o, { wf: r.waistF, wb: r.waistB, dartX: { f: r.dartXF, b: r.dartXB }, zipCB: o.closure === 'backzip', noPocket: false });
+      r.pieces.push(...sk.pieces); r.notes.push(...sk.notes);
+      r.checks.push(...sk.checks);
+      r.checks.push({ n: 'מותן חלק עליון ↔ חצאית (חזית)', a: r.waistF, b: sk.netF, tol: 0.4 });
+      r.checks.push({ n: 'מותן חלק עליון ↔ חצאית (גב)', a: r.waistB, b: sk.netB, tol: 0.4 });
+      r.finished.hip = ['circle', 'half', 'gathered', 'pleated'].includes(o.skirtStyle) ? null : m.hips + o.hipEase;
+    }
+  } else {
+    r = draftBodice(m, ob);
+  }
+  // compute cut lines + sizes
+  r.pieces.forEach(pc => { pc.cutPts = cutLine(pc, opt); });
+  return r;
+}
+
+return { P, draft, cutLine, outline, elen, plen, at, PRESETS, KEYS, GARMENTS, FIT, r1, saOf, area };
+})();
+if (typeof module !== 'undefined') module.exports = PE;
+
+</script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const r1 = v => (Math.round(v * 10) / 10).toLocaleString('he-IL');
+const P = PE.P;
+
+const MLAB = {
+  bust: ['היקף חזה', 'סביב החלק המלא של החזה, הסרט ישר מאחור'],
+  waist: ['היקף מותן', 'בחלק הצר של הגוף'],
+  hips: ['היקף ירכיים', 'סביב החלק הרחב של הישבן'],
+  neck: ['היקף צוואר', 'בבסיס הצוואר'],
+  backLength: ['אורך גב', 'מחוליית הצוואר הבולטת עד המותן'],
+  shoulder: ['רוחב כתף', 'מבסיס הצוואר עד קצה הכתף'],
+  backWidth: ['רוחב גב', 'בין קפלי בית השחי מאחור'],
+  chestWidth: ['רוחב חזה', 'בין קפלי בית השחי מלפנים'],
+  armDepth: ['עומק בית שחי', 'מחוליית הצוואר עד קו בית השחי'],
+  armLength: ['אורך זרוע', 'מקצה הכתף עד שורש כף היד, יד מעט כפופה'],
+  upperArm: ['היקף זרוע', 'בחלק הרחב של הזרוע העליונה'],
+  wrist: ['היקף שורש כף יד', ''],
+  waistToHip: ['מותן עד ירכיים', 'בצד הגוף'],
+  waistToKnee: ['מותן עד ברך', 'בצד הגוף'],
+  waistToFloor: ['מותן עד רצפה', 'בצד הגוף, בלי נעליים'],
+  crotchDepth: ['עומק ישיבה', 'בישיבה: מהמותן בצד עד הכיסא'],
+  bustSpan: ['מרחק בין נקודות החזה', 'בין שתי הנקודות הבולטות'],
+};
+const SEL = (k, label, opts, show) => ({ k, label, type: 'sel', opts, show });
+const NUM = (k, label, min, max, step, show) => ({ k, label, type: 'num', min, max, step, show });
+const CHK = (k, label, show) => ({ k, label, type: 'chk', show });
+const top = g => ['shirt', 'top', 'tshirt', 'dress'].includes(g);
+const skirtish = (g, o) => g === 'skirt' || (g === 'dress' && o.dressStyle === 'waist');
+const SPECS = [
+  SEL('dressStyle', 'מבנה השמלה', [['waist', 'תפר מותן (חלק עליון + חצאית)'], ['shift', 'ישרה, בלי תפר מותן']], g => g === 'dress'),
+  SEL('fit', 'התאמה לגוף', [['fitted', 'צמודה עם פנסים'], ['regular', 'רגילה'], ['loose', 'רחבה'], ['knit', 'בד סריג גמיש']], top),
+  SEL('neckline', 'מחשוף', [['round', 'עגול'], ['high', 'גבוה'], ['scoop', 'עגול עמוק'], ['v', 'וי'], ['boat', 'סירה'], ['square', 'מרובע']], top),
+  NUM('neckDepth', 'העמקת מחשוף (ס"מ)', -3, 20, 0.5, top),
+  SEL('collar', 'צווארון', [['none', 'בלי'], ['stand', 'עומד'], ['shirt', 'צווארון חולצה'], ['band', 'פס ריב (לסריג)']], top),
+  SEL('closure', 'סגירה', g => g === 'pants' ? [['fly', 'רוכסן קדמי (מכסה)'], ['elastic', 'גומי במותן']] : [['none', 'בלי, נכנס מעל הראש'], ['buttons', 'כפתורים מקדימה'], ['backzip', 'רוכסן בגב']], g => top(g) || g === 'pants'),
+  SEL('sleeveLen', 'שרוול', [['none', 'בלי שרוולים'], ['cap', 'כנף קצר'], ['short', 'קצר'], ['elbow', 'עד המרפק'], ['three', 'שלושה רבעים'], ['long', 'ארוך']], top),
+  SEL('sleeveStyle', 'צורת שרוול', [['fitted', 'צמוד'], ['straight', 'ישר'], ['puff', 'נפוח'], ['bell', 'פעמון']], (g, o) => top(g) && o.sleeveLen !== 'none'),
+  CHK('cuff', 'חפת בשרוול ארוך', (g, o) => top(g) && o.sleeveLen === 'long'),
+  NUM('topLength', 'אורך מתחת למותן (ס"מ)', 0, 70, 1, (g) => ['shirt', 'top', 'tshirt'].includes(g)),
+  NUM('bodyFlare', 'התרחבות בתחתית (ס"מ לכל צד)', 0, 15, 0.5, (g) => ['shirt', 'top', 'tshirt'].includes(g)),
+  SEL('skirtStyle', 'סגנון חצאית', [['straight', 'ישרה'], ['pencil', 'עיפרון'], ['aline', 'קו A'], ['circle', 'מעגל מלא'], ['half', 'חצי מעגל'], ['gathered', 'מכווצת'], ['pleated', 'קפלים']], skirtish),
+  NUM('skirtLength', 'אורך מהמותן (ס"מ)', 25, 130, 1, g => g === 'skirt' || g === 'dress'),
+  NUM('flare', 'התרחבות (ס"מ לכל צד)', 0, 40, 0.5, (g, o) => (skirtish(g, o) && o.skirtStyle === 'aline') || (g === 'dress' && o.dressStyle === 'shift')),
+  NUM('gather', 'יחס כיווץ', 1.3, 3, 0.1, (g, o) => skirtish(g, o) && o.skirtStyle === 'gathered'),
+  NUM('pleats', 'מספר קפלים ברבע', 1, 8, 1, (g, o) => skirtish(g, o) && o.skirtStyle === 'pleated'),
+  NUM('pleatDepth', 'עומק קפל (ס"מ)', 1, 6, 0.5, (g, o) => skirtish(g, o) && o.skirtStyle === 'pleated'),
+  SEL('leg', 'צורת רגל', [['straight', 'ישרה'], ['slim', 'צרה'], ['wide', 'רחבה'], ['flare', 'מתרחבת']], g => g === 'pants'),
+  SEL('pantLen', 'אורך', [['full', 'מלא'], ['ankle', 'עד הקרסול'], ['capri', 'מתחת לברך'], ['knee', 'ברמודה'], ['shorts', 'שורטס']], g => g === 'pants'),
+  SEL('rise', 'גובה מותן', [['regular', 'רגיל'], ['low', 'נמוך'], ['high', 'גבוה']], g => g === 'pants'),
+  NUM('hipEase', 'מרווח בירכיים (ס"מ)', 0, 16, 0.5, (g, o) => g === 'pants' || skirtish(g, o) && ['straight', 'pencil', 'aline'].includes(o.skirtStyle)),
+  NUM('waistEase', 'מרווח במותן (ס"מ)', 0, 4, 0.5, (g, o) => skirtish(g, o)),
+  NUM('wbWidth', 'רוחב חגורה (ס"מ, 0 = בלי)', 0, 8, 0.5, (g, o) => g === 'skirt' || (g === 'pants' && o.closure !== 'elastic')),
+  SEL('pocket', 'כיסים', g => g === 'skirt' ? [['none', 'בלי'], ['patch', 'כיסים מודבקים']] : g === 'pants' ? [['none', 'בלי'], ['back', 'כיסים אחוריים']] : [['none', 'בלי'], ['chest', 'כיס חזה']], (g, o) => g !== 'dress' || false),
+];
+
+const DEF = { g: 'skirt', size: 'w38', m: Object.assign({}, PE.PRESETS.w38), o: {}, opt: { sa: 1, hem: 3, noSA: false }, paper: 'a4', excl: {}, profiles: {} };
+Object.keys(PE.GARMENTS).forEach(g => DEF.o[g] = Object.assign({}, PE.GARMENTS[g].d));
+let S;
+const clone = x => JSON.parse(JSON.stringify(x));
+function load(saved) {
+  S = clone(DEF);
+  try {
+    const d = saved && saved.g ? saved : JSON.parse(localStorage.getItem('gizra.v1') || 'null');
+    if (d) {
+      if (PE.GARMENTS[d.g]) S.g = d.g;
+      if (typeof d.size === 'string') S.size = d.size;
+      PE.KEYS.forEach(k => { if (isFinite(+d.m?.[k]) && +d.m[k] > 0) S.m[k] = +d.m[k]; });
+      if (d.m?.body === 'm' || d.m?.body === 'w') S.m.body = d.m.body;
+      Object.keys(S.o).forEach(g => Object.keys(S.o[g]).forEach(k => { const v = d.o?.[g]?.[k]; if (v != null && typeof v === typeof S.o[g][k]) S.o[g][k] = v; }));
+      if (d.opt) { if (isFinite(+d.opt.sa)) S.opt.sa = +d.opt.sa; if (isFinite(+d.opt.hem)) S.opt.hem = +d.opt.hem; S.opt.noSA = !!d.opt.noSA; }
+      if (d.paper === 'letter') S.paper = 'letter';
+      if (d.profiles && typeof d.profiles === 'object') S.profiles = d.profiles;
+    }
+  } catch (e) { }
+}
+function persist() { try { localStorage.setItem('gizra.v1', JSON.stringify(S)); } catch (e) { } }
+
+/* ---------- undo ---------- */
+const hist = []; let lastSnap = null, histT;
+function pushHist() { clearTimeout(histT); const cur = JSON.stringify(S); histT = setTimeout(() => { if (lastSnap && lastSnap !== cur) { hist.push(lastSnap); if (hist.length > 60) hist.shift(); } lastSnap = JSON.stringify(S); $('#undo').disabled = !hist.length; }, 350); }
+
+/* ---------- controls ---------- */
+function renderTabs() {
+  $('#tabs').innerHTML = Object.entries(PE.GARMENTS).map(([k, v]) => `<button type="button" role="tab" data-g="${k}" aria-selected="${k === S.g}">${v.name}</button>`).join('');
+}
+function renderMeas() {
+  const sizes = Object.keys(PE.PRESETS).map(k => `<option value="${k}" ${S.size === k ? 'selected' : ''}>${k[0] === 'w' ? 'נשים' : 'גברים'} ${k.slice(1)}</option>`).join('');
+  $('#preset').innerHTML = `<option value="custom" ${S.size === 'custom' ? 'selected' : ''}>מידות אישיות</option>` + sizes;
+  $('#body').value = S.m.body;
+  $('#meas').innerHTML = PE.KEYS.map(k => `<label class="fld" title="${esc(MLAB[k][1])}"><span>${MLAB[k][0]}</span><input type="number" inputmode="decimal" id="m-${k}" data-m="${k}" value="${S.m[k]}" min="1" max="250" step="0.5"><small>${esc(MLAB[k][1])}</small></label>`).join('');
+  renderProfiles();
+}
+function renderProfiles() {
+  const names = Object.keys(S.profiles);
+  $('#profiles').innerHTML = names.length ? names.map(n => `<span class="chip"><button type="button" data-load="${esc(n)}">${esc(n)}</button><button type="button" class="x" data-del="${esc(n)}" aria-label="מחיקת ${esc(n)}">×</button></span>`).join('') : '<span class="muted">אין עדיין מידות שמורות.</span>';
+}
+function renderOpts() {
+  const o = S.o[S.g], g = S.g;
+  $('#opts').innerHTML = SPECS.filter(s => s.show(g, o) && o[s.k] !== undefined).map(s => {
+    const id = 'o-' + s.k;
+    if (s.type === 'sel') { const opts = typeof s.opts === 'function' ? s.opts(g) : s.opts; return `<label class="fld"><span>${s.label}</span><select id="${id}" data-o="${s.k}">${opts.map(([v, l]) => `<option value="${v}" ${o[s.k] === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>`; }
+    if (s.type === 'chk') return `<label class="fld chk"><input type="checkbox" id="${id}" data-o="${s.k}" ${o[s.k] ? 'checked' : ''}><span>${s.label}</span></label>`;
+    return `<label class="fld"><span>${s.label}</span><input type="number" inputmode="decimal" id="${id}" data-o="${s.k}" value="${o[s.k]}" min="${s.min}" max="${s.max}" step="${s.step}"></label>`;
+  }).join('');
+  $('#sa').value = S.opt.sa; $('#hem').value = S.opt.hem; $('#nosa').checked = S.opt.noSA;
+  $('#paper').value = S.paper;
+}
+
+/* ---------- drafting + layout ---------- */
+let R, LAY;
+function compute() {
+  const o = Object.assign({}, S.o[S.g]);
+  const opt = { sa: S.opt.sa, hem: S.opt.hem, noSA: S.opt.noSA };
+  R = PE.draft(S.g, S.m, o, opt);
+  R.opt = opt;
+  const items = R.pieces.filter(pc => !S.excl[S.g + ':' + pc.id]);
+  LAY = layout(items);
+}
+function bbox(pts) { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; pts.forEach(p => { a = Math.min(a, p.x); b = Math.min(b, p.y); c = Math.max(c, p.x); d = Math.max(d, p.y); }); return { x: a, y: b, w: c - a, h: d - b }; }
+function layout(pieces) {
+  const bs = pieces.map(pc => ({ pc, b: bbox(pc.cutPts) }));
+  const [pw, ph] = PAPER[S.paper], tw = (pw - 2 * MARG) / 10, th = (ph - 2 * MARG) / 10;
+  const widest = Math.max(...bs.map(x => x.b.w), 10);
+  let best = null;
+  for (let k = 2; k <= 9; k++) {
+    const mw = k * tw - 2.2; if (mw < widest) continue;
+    const L = pack(bs, mw), n = usedTiles(L, tw, th) + Math.max(0, L.H / L.W - 1.3) * 6;
+    if (!best || n < best.n) best = { n, L };
+  }
+  return best ? best.L : pack(bs, widest);
+}
+function usedTiles(L, tw, th) {
+  const cols = Math.ceil(L.W / tw), rows = Math.ceil(L.H / th); let n = 0;
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) if (L.items.some(it => { const x0 = it.dx + it.b.x, y0 = it.dy + it.b.y; return x0 < (c + 1) * tw && x0 + it.b.w > c * tw && y0 < (r + 1) * th && y0 + it.b.h > r * th; })) n++;
+  return n;
+}
+function pack(bs, maxW) {
+  const gap = 3;
+  const order = bs.slice().sort((a, b) => b.b.h - a.b.h);
+  let x = 0, y = 0, rowH = 0, W = 0;
+  const items = [];
+  order.forEach(it => {
+    if (x > 0 && x + it.b.w > maxW) { x = 0; y += rowH + gap; rowH = 0; }
+    items.push({ pc: it.pc, dx: x - it.b.x + 1, dy: y - it.b.y + 1, b: it.b });
+    x += it.b.w + gap; rowH = Math.max(rowH, it.b.h); W = Math.max(W, x - gap);
+  });
+  items.forEach(it => { it.dx = (W + 2) - (it.dx + it.b.x) - it.b.w - it.b.x; });
+  return { items, W: W + 2, H: y + rowH + 2 };
+}
+const sizeName = () => S.size === 'custom' ? 'מידות אישיות' : (S.size[0] === 'w' ? 'נשים ' : 'גברים ') + S.size.slice(1);
+
+/* primitives: shared by screen, SVG file and PDF */
+function prims() {
+  const out = [];
+  const L = (pts, cls, closed) => out.push({ k: 'l', pts, cls, closed });
+  const T = (p, text, size, cls, rot, anchor) => out.push({ k: 't', p, text, size, cls, rot: rot || 0, anchor: anchor || 'middle' });
+  const noSA = R.opt.noSA;
+  LAY.items.forEach(({ pc, dx, dy, b }) => {
+    const mv = p => P(p.x + dx, p.y + dy);
+    const M = a => a.map(mv);
+    L(M(pc.cutPts), 'cut', true);
+    const sgn = PE.area(PE.outline(pc)) > 0 ? 1 : -1;
+    const nrm = t => P(t.y * sgn, -t.x * sgn);
+    pc.edges.forEach(e => {
+      if (e.type === 'fold') {
+        L(M(e.pts), 'foldedge');
+        const m = PE.at(e.pts, PE.plen(e.pts) / 2), n = nrm(m.t);
+        let ang = Math.atan2(m.t.y, m.t.x) * 180 / Math.PI; if (ang > 90) ang -= 180; if (ang < -90) ang += 180;
+        if (PE.plen(e.pts) > 8) T(mv(P(m.p.x - n.x * 1.1, m.p.y - n.y * 1.1)), 'קיפול בד', 0.9, 'fold', ang);
+      } else if (!noSA) L(M(e.pts), 'stitch');
+    });
+    pc.lines.forEach(l => {
+      L(M(l.pts), l.style);
+      if (l.label && l.style !== 'dart') T(mv(P(l.pts[0].x + (l.pts[1].x - l.pts[0].x) * 0.5, l.pts[0].y - 0.35)), l.label, 0.75, 'gl');
+    });
+    pc.notches.forEach(n => {
+      const e = pc.edges.find(x => x.id === n.edge); if (!e) return;
+      const sa = PE.saOf(e, R.opt);
+      for (let i = 0; i < n.count; i++) {
+        const a = PE.at(e.pts, n.d < 0 ? n.d - i * 0.5 : n.d + i * 0.5), nn = nrm(a.t);
+        const c = P(a.p.x + nn.x * sa, a.p.y + nn.y * sa);
+        L([mv(c), mv(P(c.x - nn.x * 0.7, c.y - nn.y * 0.7))], 'notch');
+      }
+    });
+    pc.marks.forEach(mk => {
+      if (mk.type === 'button') { const p = mv(mk.p); out.push({ k: 'c', p, r: 0.6, cls: 'mark' }); L([P(p.x - 0.4, p.y), P(p.x + 0.4, p.y)], 'mark'); }
+      if (mk.type === 'bp') { const p = mv(mk.p); out.push({ k: 'c', p, r: 0.35, cls: 'mark' }); L([P(p.x - 0.8, p.y), P(p.x + 0.8, p.y)], 'mark'); L([P(p.x, p.y - 0.8), P(p.x, p.y + 0.8)], 'mark'); }
+      if (mk.type === 'zip') { const p = mv(mk.p); L([P(p.x - 0.2, p.y), P(p.x + 1.6, p.y)], 'mark'); T(P(p.x + 1.8, p.y + 0.3), 'סוף רוכסן', 0.75, 'gl', 0, 'end'); }
+      if (mk.type === 'place') { const [a, c] = mk.rect.map(mv); L([a, P(c.x, a.y), c, P(a.x, c.y)], 'place', true); T(P((a.x + c.x) / 2, (a.y + c.y) / 2), mk.label, 0.8, 'gl'); }
+      if (mk.type === 'arrow') { const a = mv(mk.a), c = mv(mk.b); L([a, c], 'mark'); const d = Math.sign(c.x - a.x) || 1; L([P(c.x - d * 0.5, c.y - 0.35), c, P(c.x - d * 0.5, c.y + 0.35)], 'mark'); }
+      if (mk.type === 'slit') { L([mv(mk.a), mv(mk.b)], 'dart'); T(P(mv(mk.b).x, mv(mk.b).y - 0.4), 'פתח', 0.75, 'gl'); }
+    });
+    if (pc.grain) {
+      const [a0, c0] = pc.grain.map(mv); L([a0, c0], 'grain');
+      const ah = (p, q) => { const d = Math.hypot(q.x - p.x, q.y - p.y) || 1, ux = (q.x - p.x) / d, uy = (q.y - p.y) / d; L([P(p.x + ux * 1 - uy * 0.45, p.y + uy * 1 + ux * 0.45), p, P(p.x + ux * 1 + uy * 0.45, p.y + uy * 1 - ux * 0.45)], 'grain'); };
+      ah(a0, c0); ah(c0, a0);
+      const vert = Math.abs(c0.y - a0.y) > Math.abs(c0.x - a0.x);
+      T(P((a0.x + c0.x) / 2 + (vert ? -0.4 : 0), (a0.y + c0.y) / 2 - (vert ? 0 : 0.4)), 'כיוון חוט', 0.75, 'gl', vert ? -90 : 0);
+    }
+    const lp = mv(pc.label || P(b.x + b.w / 2, b.y + b.h / 2));
+    const fs = Math.max(0.6, Math.min(1.6, Math.min(b.w, b.h) / 6));
+    T(P(lp.x, lp.y), pc.name, fs, 'name');
+    T(P(lp.x, lp.y + fs * 1.15), pc.cut, fs * 0.7, 'sub');
+    T(P(lp.x, lp.y + fs * 2.05), `${PE.GARMENTS[S.g].name} · ${sizeName()}`, fs * 0.55, 'sub');
+    if (pc.foldName) T(P(mv(P(0.8, 0)).x, mv(P(0, 1.4)).y), pc.foldName, 0.65, 'gl', 0, 'end');
+  });
+  return out;
+}
+const pathD = (pts, closed) => 'M' + pts.map(p => p.x.toFixed(2) + ' ' + p.y.toFixed(2)).join('L') + (closed ? 'Z' : '');
+function svgString(file) {
+  const ps = prims(), W = LAY.W, H = LAY.H;
+  const st = file ? {
+    cut: 'fill="none" stroke="#000" stroke-width="0.06"', stitch: 'fill="none" stroke="#d11a3a" stroke-width="0.03" stroke-dasharray="0.4 0.25"', foldedge: 'fill="none" stroke="#1d3f9e" stroke-width="0.05" stroke-dasharray="1.2 0.3 0.2 0.3"',
+    dart: 'fill="none" stroke="#d11a3a" stroke-width="0.04"', guide: 'fill="none" stroke="#888" stroke-width="0.02" stroke-dasharray="0.3 0.3"', fold: 'fill="none" stroke="#1d3f9e" stroke-width="0.04" stroke-dasharray="1.2 0.3 0.2 0.3"',
+    gather: 'fill="none" stroke="#1d3f9e" stroke-width="0.04" stroke-dasharray="0.15 0.2"', pleat: 'fill="none" stroke="#000" stroke-width="0.04"', pleat2: 'fill="none" stroke="#000" stroke-width="0.03" stroke-dasharray="0.4 0.3"',
+    grain: 'fill="none" stroke="#000" stroke-width="0.04"', notch: 'fill="none" stroke="#000" stroke-width="0.06"', mark: 'fill="none" stroke="#000" stroke-width="0.04"', place: 'fill="none" stroke="#555" stroke-width="0.03" stroke-dasharray="0.5 0.3"',
+    t_name: 'fill="#000" font-weight="700"', t_sub: 'fill="#222"', t_gl: 'fill="#555"', t_fold: 'fill="#1d3f9e"' } : null;
+  const a = cls => file ? (st[cls] || st.guide) : `class="${cls}"`;
+  let s = '';
+  ps.forEach(p => {
+    if (p.k === 'l') s += `<path d="${pathD(p.pts, p.closed)}" ${a(p.cls)}/>`;
+    else if (p.k === 'c') s += `<circle cx="${p.p.x.toFixed(2)}" cy="${p.p.y.toFixed(2)}" r="${p.r}" ${a(p.cls)}/>`;
+    else s += `<text x="${p.p.x.toFixed(2)}" y="${p.p.y.toFixed(2)}" font-size="${p.size.toFixed(2)}" text-anchor="${p.anchor}" direction="rtl"${p.rot ? ` transform="rotate(${p.rot.toFixed(1)} ${p.p.x.toFixed(2)} ${p.p.y.toFixed(2)})"` : ''} ${file ? st['t_' + p.cls] : `class="t-${p.cls}"`}>${esc(p.text)}</text>`;
+  });
+  if (file) return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="${W.toFixed(1)}cm" height="${H.toFixed(1)}cm" viewBox="0 0 ${W.toFixed(2)} ${H.toFixed(2)}" font-family="Assistant, Arial, sans-serif"><rect width="100%" height="100%" fill="#fff"/>${s}</svg>`;
+  return s;
+}
+
+/* ---------- screen ---------- */
+let zoom = 0; // 0 = fit
+function draw() {
+  compute();
+  const svg = $('#board');
+  const W = LAY.W, H = LAY.H;
+  svg.setAttribute('viewBox', `0 0 ${W.toFixed(2)} ${H.toFixed(2)}`);
+  const grid = [];
+  for (let x = 0; x <= W; x += 10) grid.push(`<path d="M${x} 0V${H.toFixed(1)}" class="g10"/>`);
+  for (let y = 0; y <= H; y += 10) grid.push(`<path d="M0 ${y}H${W.toFixed(1)}" class="g10"/>`);
+  svg.innerHTML = `<defs><pattern id="g1" width="1" height="1" patternUnits="userSpaceOnUse"><path d="M1 0V1H0" class="g1"/></pattern></defs><rect width="${W}" height="${H}" fill="url(#g1)"/>${grid.join('')}${svgString(false)}`;
+  applyZoom();
+  // piece list
+  $('#pieces').innerHTML = R.pieces.map(pc => { const k = S.g + ':' + pc.id; return `<label class="pz"><input type="checkbox" data-pc="${esc(k)}" ${S.excl[k] ? '' : 'checked'}><span><b>${esc(pc.name)}</b> ${esc(pc.cut)}</span></label>`; }).join('');
+  // checks
+  const rows = R.checks.map(c => {
+    const d = c.b - c.a;
+    let ok, txt;
+    if (c.min) { ok = c.a >= c.b; txt = ok ? 'תקין' : 'קטן מדי'; }
+    else if (c.ease) { ok = d >= c.ease[0] - 0.05 && d <= c.ease[1] + 0.05; txt = ok ? 'ריווח תקין' : 'ריווח חריג'; }
+    else { ok = Math.abs(d) <= c.tol + 0.01; txt = ok ? 'מתאים' : 'לא מתאים'; }
+    return `<tr><td>${esc(c.n)}</td><td>${r1(c.a)}</td><td>${c.txt && c.min ? esc(c.txt) : r1(c.b)}</td><td>${c.min ? '' : (d > 0 ? '+' : '') + r1(d)}</td><td><span class="st ${ok ? 'ok' : 'bad'}">${txt}</span></td></tr>`;
+  }).join('');
+  const allOk = !/class="st bad"/.test(rows);
+  $('#checks').innerHTML = rows;
+  $('#checkHead').textContent = allOk ? `כל ${R.checks.length} התפרים מתאימים זה לזה` : 'יש תפר שלא מתאים, כדאי לבדוק את המידות';
+  $('#checkHead').className = allOk ? 'ok' : 'bad';
+  const f = R.finished || {};
+  const fin = [];
+  if (f.bust) fin.push(['חזה', f.bust, S.m.bust]);
+  if (f.waist) fin.push(['מותן', f.waist, S.m.waist]);
+  if (f.hip) fin.push(['ירכיים', f.hip, S.m.hips]);
+  $('#finished').innerHTML = fin.map(([n, v, b]) => `<div><span>${n} מוגמר</span><b>${r1(v)}</b><small>${v - b >= 0 ? '+' : ''}${r1(v - b)} ס"מ מהגוף</small></div>`).join('');
+  $('#notes').innerHTML = (R.notes || []).map(n => `<li>${esc(n)}</li>`).join('');
+  $('#notesWrap').hidden = !(R.notes || []).length;
+  const pg = tiles();
+  $('#pages').textContent = `${pg.n} דפי ${S.paper === 'a4' ? 'A4' : 'Letter'} ועוד דף הוראות. גיליון שלם: ${r1(LAY.W)} × ${r1(LAY.H)} ס"מ.`;
+  $('#stageTitle').textContent = `${PE.GARMENTS[S.g].name}, ${sizeName()}`;
+  $('#count').textContent = `${R.pieces.length} חלקים`;
+  persist();
+}
+function applyZoom() {
+  const svg = $('#board'), wrap = $('#boardWrap');
+  if (!zoom) { svg.style.width = '100%'; svg.style.height = ''; svg.style.maxHeight = '70vh'; }
+  else { svg.style.maxHeight = 'none'; svg.style.width = (LAY.W * zoom) + 'px'; }
+  $('#zl').textContent = zoom ? Math.round(zoom / 37.8 * 100) + '%' : 'התאמה';
+  wrap.classList.toggle('zoomed', !!zoom);
+}
+
+/* ---------- tiling & PDF ---------- */
+const PAPER = { a4: [210, 297], letter: [215.9, 279.4] };
+const MARG = 10;
+function tiles() {
+  const [pw, ph] = PAPER[S.paper]; const tw = pw - 2 * MARG, th = ph - 2 * MARG;
+  const cols = Math.max(1, Math.ceil(LAY.W * 10 / tw)), rows = Math.max(1, Math.ceil(LAY.H * 10 / th));
+  const used = (r, c) => { const x0 = (cols - 1 - c) * tw / 10, y0 = r * th / 10, x1 = x0 + tw / 10, y1 = y0 + th / 10; return LAY.items.some(it => { const a = it.dx + it.b.x, b = it.dy + it.b.y; return a < x1 && a + it.b.w > x0 && b < y1 && b + it.b.h > y0; }); };
+  let n = 0; for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) if (used(r, c)) n++;
+  return { tw, th, pw, ph, cols, rows, used, n };
+}
+const COL = { cut: ['#000', 0.5], stitch: ['#d11a3a', 0.25, [4, 2.5]], foldedge: ['#1d3f9e', 0.45, [12, 3, 2, 3]], dart: ['#d11a3a', 0.35], guide: ['#888', 0.2, [3, 3]], fold: ['#1d3f9e', 0.35, [12, 3, 2, 3]], gather: ['#1d3f9e', 0.35, [1.5, 2]], pleat: ['#000', 0.35], pleat2: ['#000', 0.3, [4, 3]], grain: ['#000', 0.35], notch: ['#000', 0.6], mark: ['#000', 0.35], place: ['#555', 0.3, [5, 3]], tile: ['#9aa', 0.2, [2, 2]] };
+const TXC = { name: ['#000', 700], sub: ['#222', 400], gl: ['#555', 400], fold: ['#1d3f9e', 400], faint: ['#e2e6f0', 700] };
+const timg = {};
+function textImage(text, mm, cls, rot) {
+  const key = text + '|' + mm.toFixed(2) + '|' + cls + '|' + Math.round(rot || 0);
+  if (timg[key]) return timg[key];
+  const k = 12, px = mm * k;
+  const c = document.createElement('canvas'), x = c.getContext('2d');
+  const font = `${TXC[cls][1]} ${px}px Assistant, Arial, sans-serif`;
+  x.font = font; const w = x.measureText(text).width + px * 0.3, h = px * 1.35;
+  const a = (rot || 0) * Math.PI / 180, cw = Math.abs(w * Math.cos(a)) + Math.abs(h * Math.sin(a)), ch = Math.abs(w * Math.sin(a)) + Math.abs(h * Math.cos(a));
+  c.width = Math.ceil(cw); c.height = Math.ceil(ch);
+  x.translate(c.width / 2, c.height / 2); x.rotate(a);
+  x.font = font; x.fillStyle = TXC[cls][0]; x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl';
+  x.fillText(text, 0, 0);
+  return (timg[key] = { url: c.toDataURL('image/png'), w: c.width / k, h: c.height / k, tw: w / k, id: 't' + Object.keys(timg).length });
+}
+function pdfDraw(doc, ps, ox, oy, s) { // s = mm per cm
+  ps.forEach(p => {
+    if (p.k === 'l' || p.k === 'c') {
+      const [c, w, dash] = COL[p.cls] || COL.guide;
+      doc.setDrawColor(c); doc.setLineWidth(w); doc.setLineDashPattern(dash || [], 0);
+      if (p.k === 'c') { doc.circle(ox + p.p.x * s, oy + p.p.y * s, p.r * s, 'S'); return; }
+      const pts = p.pts.map(q => [ox + q.x * s, oy + q.y * s]);
+      const seg = []; for (let i = 1; i < pts.length; i++) seg.push([pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]]);
+      doc.lines(seg, pts[0][0], pts[0][1], [1, 1], 'S', !!p.closed);
+    } else {
+      const im = textImage(p.text, p.size * s * 0.75, p.cls, p.rot);
+      const cx = ox + p.p.x * s, cy = oy + p.p.y * s - p.size * s * 0.3;
+      let x = cx - im.w / 2;
+      if (p.anchor === 'end' && !p.rot) x = cx;
+      doc.addImage(im.url, 'PNG', x, cy - im.h / 2, im.w, im.h, im.id);
+    }
+  });
+  doc.setLineDashPattern([], 0);
+}
+async function makePdf(mode) {
+  const { jsPDF } = window.jspdf;
+  const ps = prims();
+  const T = tiles();
+  const name = `${PE.GARMENTS[S.g].name} ${sizeName()}`;
+  let doc;
+  const square = (x, y) => {
+    doc.setDrawColor('#000'); doc.setLineWidth(0.4); doc.setLineDashPattern([], 0); doc.rect(x, y, 100, 100);
+    for (let i = 1; i < 10; i++) { doc.setLineWidth(0.1); doc.line(x + i * 10, y, x + i * 10, y + 3); doc.line(x, y + i * 10, x + 3, y + i * 10); }
+    const t = textImage('ריבוע בדיקה: 10 × 10 ס"מ', 5, 'name'); doc.addImage(t.url, 'PNG', x + 50 - t.w / 2, y + 45, t.w, t.h);
+    const t2 = textImage('אם הוא לא בדיוק 10 ס"מ, לבדוק שההדפסה בגודל 100%', 3.6, 'sub'); doc.addImage(t2.url, 'PNG', x + 50 - t2.w / 2, y + 55, t2.w, t2.h);
+  };
+  const txt = (s, x, y, mm, cls = 'sub', anchorRight) => { const t = textImage(s, mm, cls); doc.addImage(t.url, 'PNG', anchorRight ? x - t.w : x - t.w / 2, y, t.w, t.h, t.id); };
+  if (mode === 'sheet') {
+    const w = LAY.W * 10 + 20, h = LAY.H * 10 + 20 + 120;
+    doc = new jsPDF({ orientation: w > h ? 'l' : 'p', unit: 'mm', format: [w, h] });
+    txt(name, w - 10, 8, 8, 'name', true);
+    square(10, 20);
+    pdfDraw(doc, ps, 10, 130, 10);
+  } else {
+    doc = new jsPDF({ unit: 'mm', format: S.paper, orientation: 'p' });
+    const [pw, ph] = [T.pw, T.ph];
+    // cover
+    txt(name, pw - MARG, MARG, 9, 'name', true);
+    txt(`${T.n} דפים להדבקה. להדפיס בגודל 100% (גודל בפועל), בלי "התאמה לדף".`, pw - MARG, MARG + 13, 4.2, 'sub', true);
+    txt(`חותכים כל דף לאורך המסגרת המקווקוות ומדביקים לפי האותיות: שורות A, B, C מלמעלה למטה, עמודות 1, 2, 3 מימין לשמאל.`, pw - MARG, MARG + 20, 3.6, 'sub', true);
+    txt(`תוספת תפר: ${R.opt.noSA ? 'לא כלולה' : R.opt.sa + ' ס"מ, מכפלת ' + R.opt.hem + ' ס"מ (כלולות בקו החיתוך)'}`, pw - MARG, MARG + 26, 3.6, 'sub', true);
+    square((pw - 100) / 2, MARG + 36);
+    // map
+    const mx = MARG, my = MARG + 148, mw = pw - 2 * MARG, mh = ph - my - MARG;
+    const sc = Math.min(mw / (T.cols * T.tw), mh / (T.rows * T.th));
+    const ox = mx + (mw - T.cols * T.tw * sc) / 2;
+    pdfDraw(doc, ps.filter(p => p.k === 'l' && p.cls === 'cut'), ox, my, 10 * sc);
+    for (let r = 0; r < T.rows; r++) for (let c = 0; c < T.cols; c++) {
+      const x = ox + (T.cols - 1 - c) * T.tw * sc, y = my + r * T.th * sc;
+      doc.setDrawColor(T.used(r, c) ? '#3355bb' : '#c8cdd8'); doc.setLineWidth(0.25); doc.setLineDashPattern([], 0); doc.rect(x, y, T.tw * sc, T.th * sc);
+      if (T.used(r, c)) txt(String.fromCharCode(65 + r) + (c + 1), x + T.tw * sc / 2, y + T.th * sc / 2 - 2.5, Math.min(5, T.th * sc / 4), 'fold');
+    }
+    // tiles: column 1 is the rightmost (Hebrew reading order)
+    for (let r = 0; r < T.rows; r++) for (let c = 0; c < T.cols; c++) {
+      if (!T.used(r, c)) continue;
+      const id = String.fromCharCode(65 + r) + (c + 1);
+      const colX = T.cols - 1 - c; // position from left
+      doc.addPage(S.paper, 'p');
+      const x0 = MARG - colX * T.tw, y0 = MARG - r * T.th;
+      const big = textImage(id, 40, 'faint'); doc.addImage(big.url, 'PNG', pw / 2 - big.w / 2, ph / 2 - big.h / 2, big.w, big.h, big.id);
+      doc.saveGraphicsState(); doc.rect(MARG, MARG, T.tw, T.th, null); doc.clip(); doc.discardPath();
+      const vx0 = (colX * T.tw) / 10 - 1, vx1 = vx0 + T.tw / 10 + 2, vy0 = (r * T.th) / 10 - 1, vy1 = vy0 + T.th / 10 + 2;
+      pdfDraw(doc, ps.filter(p => { const q = p.pts || [p.p]; let a = 1e9, b = -1e9, cc = 1e9, d = -1e9; q.forEach(t => { a = Math.min(a, t.x); b = Math.max(b, t.x); cc = Math.min(cc, t.y); d = Math.max(d, t.y); }); const m = p.k === 't' ? 6 : 1; return b > vx0 - m && a < vx1 + m && d > vy0 - m && cc < vy1 + m; }), x0, y0, 10);
+      doc.restoreGraphicsState();
+      const [c0, w0, d0] = COL.tile; doc.setDrawColor(c0); doc.setLineWidth(w0); doc.setLineDashPattern(d0, 0); doc.rect(MARG, MARG, T.tw, T.th); doc.setLineDashPattern([], 0);
+      // corner marks
+      doc.setDrawColor('#000'); doc.setLineWidth(0.3);
+      [[MARG, MARG], [MARG + T.tw, MARG], [MARG, MARG + T.th], [MARG + T.tw, MARG + T.th]].forEach(([x, y]) => { doc.line(x - 4, y, x + 4, y); doc.line(x, y - 4, x, y + 4); });
+      txt(id, pw - MARG, 2, 4.5, 'name', true);
+      txt(name, MARG + 40, 3, 3, 'gl');
+      const nb = (rr, cc) => rr >= 0 && rr < T.rows && cc >= 0 && cc < T.cols && T.used(rr, cc) ? String.fromCharCode(65 + rr) + (cc + 1) : '';
+      const up = nb(r - 1, c), dn = nb(r + 1, c), rt = nb(r, c - 1), lf = nb(r, c + 1);
+      if (up) txt('↑ ' + up, pw / 2, MARG + 1, 3.2, 'fold');
+      if (dn) txt('↓ ' + dn, pw / 2, MARG + T.th - 6, 3.2, 'fold');
+      if (rt) txt(rt + ' →', MARG + T.tw - 1, ph / 2, 3.2, 'fold', true);
+      if (lf) txt('← ' + lf, MARG + 12, ph / 2, 3.2, 'fold');
+    }
+  }
+  return doc.output('arraybuffer');
+}
+
+/* ---------- downloads ---------- */
+const DL = {
+  async save({ filename, data }) {
+    const type = /\.pdf$/i.test(filename) ? 'application/pdf' : 'image/svg+xml';
+    const blob = new Blob([data], { type });
+    if (window.navigator.msSaveOrOpenBlob) { window.navigator.msSaveOrOpenBlob(blob, filename); return; }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename; a.rel = 'noopener'; a.style.display = 'none';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 120000);
+  }
+};
+const base = () => `גזרה-${PE.GARMENTS[S.g].name}-${S.size === 'custom' ? 'אישי' : S.size}`.replace(/\s+/g, '-');
+async function save(kind) {
+  const msg = $('#dlmsg');
+  if (!DL) { msg.textContent = 'ההורדה לא זמינה בתצוגה הזאת. אפשר להעתיק את קובץ ה-SVG בכפתור ההעתקה.'; return; }
+  msg.textContent = 'מכין את הקובץ…';
+  try {
+    let data, filename;
+    if (kind === 'svg') { data = svgString(true); filename = base() + '.svg'; }
+    else {
+      if (!window.jspdf) { msg.textContent = 'ספריית ה-PDF עדיין נטענת, נסו שוב בעוד רגע.'; return; }
+      data = await makePdf(kind); filename = base() + (kind === 'sheet' ? '-גיליון' : '-' + S.paper.toUpperCase()) + '.pdf';
+    }
+    await DL.save({ filename, data });
+    msg.textContent = 'הקובץ ירד למכשיר. מדפיסים בגודל 100% ובודקים את ריבוע ה-10 ס"מ.';
+  } catch (e) {
+    msg.textContent = e && e.code === 'declined' ? 'ההורדה בוטלה.' : e && e.code === 'rate_limited' ? 'יש כבר חלון שמירה פתוח, נסו שוב בעוד רגע.' : 'לא הצלחתי לשמור את הקובץ' + (e && e.code ? ` (${e.code})` : '') + '.';
+  }
+}
+
+/* ---------- events ---------- */
+function bind() {
+  $('#tabs').addEventListener('click', e => { const b = e.target.closest('button[data-g]'); if (!b) return; S.g = b.dataset.g; renderTabs(); renderOpts(); draw(); pushHist(); });
+  $('#meas').addEventListener('input', e => { const k = e.target.dataset.m; if (!k) return; const v = parseFloat(e.target.value); if (!(v > 0)) return; S.m[k] = v; S.size = 'custom'; $('#preset').value = 'custom'; safeDraw(); pushHist(); });
+  $('#preset').addEventListener('change', e => { const v = e.target.value; if (PE.PRESETS[v]) { S.m = Object.assign({}, PE.PRESETS[v]); } S.size = v; renderMeas(); draw(); pushHist(); });
+  $('#body').addEventListener('change', e => { S.m.body = e.target.value; safeDraw(); pushHist(); });
+  $('#opts').addEventListener('input', e => { const k = e.target.dataset.o; if (!k) return; const o = S.o[S.g]; if (e.target.type === 'checkbox') o[k] = e.target.checked; else if (e.target.type === 'number') { const v = parseFloat(e.target.value); if (!isFinite(v)) return; o[k] = v; } else o[k] = e.target.value; if (e.target.tagName === 'SELECT' || e.target.type === 'checkbox') renderOpts(); safeDraw(); pushHist(); });
+  $('#seam').addEventListener('input', e => { S.opt.sa = parseFloat($('#sa').value) || 0; S.opt.hem = parseFloat($('#hem').value) || 0; S.opt.noSA = $('#nosa').checked; safeDraw(); pushHist(); });
+  $('#paper').addEventListener('change', e => { S.paper = e.target.value; draw(); pushHist(); });
+  $('#pieces').addEventListener('change', e => { const k = e.target.dataset.pc; if (!k) return; if (e.target.checked) delete S.excl[k]; else S.excl[k] = 1; draw(); pushHist(); });
+  $('#undo').addEventListener('click', () => { if (!hist.length) return; const prev = hist.pop(); load(JSON.parse(prev)); lastSnap = prev; renderAll(); $('#undo').disabled = !hist.length; });
+  $('#reset').addEventListener('click', () => { const o = PE.GARMENTS[S.g].d; S.o[S.g] = Object.assign({}, o); renderOpts(); draw(); pushHist(); });
+  $('#zin').addEventListener('click', () => { const cur = zoom || $('#board').clientWidth / LAY.W; zoom = Math.min(cur * 1.4, 60); applyZoom(); });
+  $('#zout').addEventListener('click', () => { const cur = zoom || $('#board').clientWidth / LAY.W; zoom = cur / 1.4; if (zoom * LAY.W <= $('#boardWrap').clientWidth) zoom = 0; applyZoom(); });
+  $('#zfit').addEventListener('click', () => { zoom = 0; applyZoom(); });
+  $('#saveProf').addEventListener('click', () => { const n = $('#profName').value.trim().slice(0, 40); if (!n) { $('#profName').focus(); return; } S.profiles[n] = Object.assign({}, S.m); $('#profName').value = ''; renderProfiles(); persist(); pushHist(); });
+  $('#profiles').addEventListener('click', e => { const l = e.target.closest('[data-load]'), d = e.target.closest('[data-del]'); if (l && S.profiles[l.dataset.load]) { S.m = Object.assign({}, PE.PRESETS.w38, S.profiles[l.dataset.load]); S.size = 'custom'; renderMeas(); draw(); pushHist(); } if (d) { delete S.profiles[d.dataset.del]; renderProfiles(); persist(); pushHist(); } });
+  $('#pdfA4').addEventListener('click', () => save('tiles'));
+  $('#pdfSheet').addEventListener('click', () => save('sheet'));
+  $('#svgBtn').addEventListener('click', () => save('svg'));
+  $('#copySvg').addEventListener('click', () => { navigator.clipboard.writeText(svgString(true)).then(() => $('#dlmsg').textContent = 'קוד ה-SVG הועתק. אפשר להדביק אותו לקובץ ‎.svg‎.', () => $('#dlmsg').textContent = 'ההעתקה נחסמה בתצוגה הזאת.'); });
+}
+let dT;
+function safeDraw() { clearTimeout(dT); dT = setTimeout(() => { try { draw(); $('#err').hidden = true; } catch (e) { $('#err').hidden = false; $('#err').textContent = 'לא הצלחתי לשרטט עם המידות האלה. כדאי לבדוק שכל המספרים הגיוניים.'; } }, 60); }
+function renderAll() { renderTabs(); renderMeas(); renderOpts(); safeDraw(); }
+
+function start(data) {
+  load(data && data.g ? data : null);
+  bind(); renderAll();
+  lastSnap = JSON.stringify(S);
+  window.claude?.hot?.snapshot?.(() => S);
+  new ResizeObserver(() => { if (!zoom) applyZoom(); }).observe($('#boardWrap'));
+}
+if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data ?? {});
+}
+
+</script>
+<script>
+if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+let deferredInstall = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; document.getElementById('installBtn').hidden = false; });
+document.getElementById('installBtn').addEventListener('click', async () => { if (!deferredInstall) return; deferredInstall.prompt(); try { await deferredInstall.userChoice; } catch (e) {} deferredInstall = null; document.getElementById('installBtn').hidden = true; });
+addEventListener('appinstalled', () => { document.getElementById('installBtn').hidden = true; });
+</script>
+</body>
+</html>
